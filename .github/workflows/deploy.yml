@@ -1,0 +1,306 @@
+
+name: HRMS - Build, Push & Deploy VPS
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  # ==========================================
+  # BUILD AND PUSH HRMS IMAGE
+  # ==========================================
+
+  build-and-push:
+    name: Build and Push HRMS Docker Image
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+
+      - name: Checkout HRMS Code
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push HRMS Image
+        env:
+          NEXT_PUBLIC_APP_NAME: HRMS - Attendance Management
+        run: |
+          set -eu
+
+          IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hrms"
+
+          echo "Building HRMS Docker image..."
+
+          docker build \
+            --build-arg NEXT_PUBLIC_APP_NAME="$NEXT_PUBLIC_APP_NAME" \
+            -t "${IMAGE_NAME}:${GITHUB_SHA}" \
+            -t "${IMAGE_NAME}:latest" .
+
+          echo "Pushing HRMS commit image..."
+
+          docker push "${IMAGE_NAME}:${GITHUB_SHA}"
+
+          echo "Pushing HRMS latest image..."
+
+          docker push "${IMAGE_NAME}:latest"
+
+          echo "HRMS image successfully published."
+
+  # ==========================================
+  # DEPLOY HRMS TO VPS
+  # ==========================================
+
+  deploy:
+    name: Deploy HRMS to Ubuntu VPS
+
+    needs: build-and-push
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+
+      - name: Deploy HRMS Application
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_PASS: ${{ secrets.VPS_PASS }}
+
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+          IMAGE: ghcr.io/${{ github.repository_owner }}/hrms:${{ github.sha }}
+
+          HRMS_ENV_B64: ${{ secrets.HRMS_ENV_B64 }}
+
+        run: |
+          set -eu
+
+          echo "Installing SSH dependencies..."
+
+          sudo apt-get update
+          sudo apt-get install -y sshpass
+
+          test -n "$VPS_HOST"
+          test -n "$VPS_USER"
+          test -n "$VPS_PORT"
+          test -n "$VPS_PASS"
+          test -n "$HRMS_ENV_B64"
+
+          # Encode remote values to safely pass through SSH
+          GHCR_USER_B64=$(printf '%s' "$GHCR_USER" | base64 -w0)
+          GHCR_TOKEN_B64=$(printf '%s' "$GHCR_TOKEN" | base64 -w0)
+          IMAGE_B64=$(printf '%s' "$IMAGE" | base64 -w0)
+
+          export SSHPASS="$VPS_PASS"
+
+          echo "Connecting to HRMS VPS..."
+
+          sshpass -e ssh \
+            -p "$VPS_PORT" \
+            -o StrictHostKeyChecking=accept-new \
+            -o UserKnownHostsFile=/dev/null \
+            "$VPS_USER@$VPS_HOST" \
+            "bash -s" <<REMOTE_SCRIPT
+
+          set -eu
+
+          GHCR_USER_B64="$GHCR_USER_B64"
+          GHCR_TOKEN_B64="$GHCR_TOKEN_B64"
+          IMAGE_B64="$IMAGE_B64"
+          HRMS_ENV_B64="$HRMS_ENV_B64"
+
+          GHCR_USER=\$(printf '%s' "\$GHCR_USER_B64" | base64 -d)
+          GHCR_TOKEN=\$(printf '%s' "\$GHCR_TOKEN_B64" | base64 -d)
+          IMAGE=\$(printf '%s' "\$IMAGE_B64" | base64 -d)
+
+          echo "Connected to VPS."
+
+          # ------------------------------------
+          # GHCR LOGIN
+          # ------------------------------------
+
+          echo "Logging in to GHCR..."
+
+          echo "\$GHCR_TOKEN" | docker login ghcr.io \
+            -u "\$GHCR_USER" \
+            --password-stdin
+
+          unset GHCR_TOKEN
+
+          # ------------------------------------
+          # PULL HRMS IMAGE
+          # ------------------------------------
+
+          echo "Pulling HRMS Docker image..."
+
+          docker pull "\$IMAGE"
+
+          # ------------------------------------
+          # PREPARE HRMS DIRECTORY
+          # ------------------------------------
+
+          echo "Preparing HRMS environment..."
+
+          mkdir -p /opt/hrms
+
+          printf '%s' "\$HRMS_ENV_B64" | base64 -d \
+            > /opt/hrms/.env
+
+          chmod 600 /opt/hrms/.env
+
+          # ------------------------------------
+          # DOCKER NETWORK
+          # ------------------------------------
+
+          echo "Checking Docker network..."
+
+          docker network inspect app-network >/dev/null
+
+          # Connect existing MongoDB if necessary
+          if docker inspect mongodb >/dev/null 2>&1; then
+
+            echo "Checking MongoDB network..."
+
+            docker network connect app-network mongodb 2>/dev/null || true
+
+          fi
+
+          # ------------------------------------
+          # SAVE OLD CONTAINER FOR ROLLBACK
+          # ------------------------------------
+
+          OLD_IMAGE=""
+          OLD_EXISTS=false
+
+          if docker inspect hrms-web >/dev/null 2>&1; then
+
+            OLD_IMAGE=$(docker inspect hrms-web \
+              --format '{{.Config.Image}}')
+
+            OLD_EXISTS=true
+
+          fi
+
+          # ------------------------------------
+          # REMOVE PREVIOUS HRMS CONTAINER
+          # ------------------------------------
+
+          echo "Removing previous HRMS container..."
+
+          docker rm -f hrms-web 2>/dev/null || true
+
+          # ------------------------------------
+          # START NEW HRMS CONTAINER
+          # ------------------------------------
+
+          echo "Starting HRMS application..."
+
+          docker run -d \
+            --name hrms-web \
+            --restart unless-stopped \
+            --network app-network \
+            -p 3601:3000 \
+            --env-file /opt/hrms/.env \
+            "\$IMAGE"
+
+          # ------------------------------------
+          # HEALTH CHECK
+          # ------------------------------------
+
+          echo "Checking HRMS application health..."
+
+          HEALTHY=false
+
+          for i in \$(seq 1 30); do
+
+            if docker exec hrms-web node -e \
+              "fetch('http://127.0.0.1:3000/').then(r => {if (!r.ok) process.exit(1)}).catch(() => process.exit(1))" \
+              >/dev/null 2>&1; then
+
+              HEALTHY=true
+              break
+
+            fi
+
+            echo "Waiting for HRMS... attempt \$i/30"
+
+            sleep 5
+
+          done
+
+          # ------------------------------------
+          # ROLLBACK
+          # ------------------------------------
+
+          if [ "\$HEALTHY" != "true" ]; then
+
+            echo "HRMS health check failed."
+
+            docker logs --tail 100 hrms-web || true
+
+            docker rm -f hrms-web 2>/dev/null || true
+
+            if [ "\$OLD_EXISTS" = "true" ]; then
+
+              echo "Rolling back previous HRMS image..."
+
+              docker run -d \
+                --name hrms-web \
+                --restart unless-stopped \
+                --network app-network \
+                -p 3001:3000 \
+                --env-file /opt/hrms/.env \
+                "\$OLD_IMAGE"
+
+              echo "Previous HRMS container restarted."
+
+            fi
+
+            docker logout ghcr.io || true
+
+            exit 1
+
+          fi
+
+          # ------------------------------------
+          # DEPLOYMENT SUCCESS
+          # ------------------------------------
+
+          docker logout ghcr.io
+
+          echo "HRMS deployed successfully!"
+
+          echo "HRMS container status:"
+
+          docker ps --filter name=hrms-web
+
+          echo "HRMS application logs:"
+
+          docker logs --tail 30 hrms-web
+
+          REMOTE_SCRIPT
+
+          unset SSHPASS
+
+          echo "HRMS VPS deployment completed."

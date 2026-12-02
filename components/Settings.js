@@ -256,7 +256,7 @@ export default function SettingsPage() {
           ) : (
             <AlertCircle size={18} />
           )}
-
+ 
           {message.text}
         </div>
       )}
