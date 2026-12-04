@@ -260,7 +260,7 @@ export default function SettingsPage() {
           {message.text}
         </div>
       )}
-
+ 
       {/* OFFICE TIMINGS */}
       <Section
         title="Office Timings - (Default Attendance Policy)"

@@ -191,33 +191,7 @@ export default function LoginPage() {
           <span className="flex-1 border-t border-dotted border-slate-300" />
         </div>
 
-        {/* social */}
-        <div className="grid grid-cols-3 gap-2.5 mt-4">
-          <button
-            type="button"
-            onClick={() => handleSocial("google")}
-            aria-label="Sign in with Google"
-            className={socialClass}
-          >
-            <GoogleIcon />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSocial("facebook")}
-            aria-label="Sign in with Facebook"
-            className={socialClass}
-          >
-            <FacebookIcon />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSocial("apple")}
-            aria-label="Sign in with Apple"
-            className={socialClass}
-          >
-            <AppleIcon />
-          </button>
-        </div>
+   
       </section>
     </main>
   );
