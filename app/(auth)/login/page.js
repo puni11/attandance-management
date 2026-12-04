@@ -191,7 +191,7 @@ export default function LoginPage() {
           <span className="flex-1 border-t border-dotted border-slate-300" />
         </div>
 
-   
+    
       </section>
     </main>
   );
