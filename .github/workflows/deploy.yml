@@ -30,6 +30,9 @@ jobs:
       - name: Checkout HRMS Code
         uses: actions/checkout@v4
 
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -40,27 +43,31 @@ jobs:
       - name: Build and Push HRMS Image
         env:
           NEXT_PUBLIC_APP_NAME: HRMS - Attendance Management
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGODB_DB: ${{ secrets.MONGODB_DB }}
+
         run: |
           set -eu
 
           IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hrms"
 
+          echo "Validating build secrets..."
+
+          test -n "$MONGODB_URI"
+          test -n "$MONGODB_DB"
+
           echo "Building HRMS Docker image..."
 
-          docker build \
+          docker buildx build \
+            --secret id=mongodb_uri,env=MONGODB_URI \
+            --secret id=mongodb_db,env=MONGODB_DB \
             --build-arg NEXT_PUBLIC_APP_NAME="$NEXT_PUBLIC_APP_NAME" \
-            -t "${IMAGE_NAME}:${GITHUB_SHA}" \
-            -t "${IMAGE_NAME}:latest" .
+            --tag "${IMAGE_NAME}:${GITHUB_SHA}" \
+            --tag "${IMAGE_NAME}:latest" \
+            --push \
+            .
 
-          echo "Pushing HRMS commit image..."
-
-          docker push "${IMAGE_NAME}:${GITHUB_SHA}"
-
-          echo "Pushing HRMS latest image..."
-
-          docker push "${IMAGE_NAME}:latest"
-
-          echo "HRMS image successfully published."
+          echo "HRMS image successfully built and pushed."
 
   # ==========================================
   # DEPLOY HRMS TO VPS
@@ -107,7 +114,7 @@ jobs:
           test -n "$VPS_PASS"
           test -n "$HRMS_ENV_B64"
 
-          # Encode remote values to safely pass through SSH
+          # Encode remote values
           GHCR_USER_B64=$(printf '%s' "$GHCR_USER" | base64 -w0)
           GHCR_TOKEN_B64=$(printf '%s' "$GHCR_TOKEN" | base64 -w0)
           IMAGE_B64=$(printf '%s' "$IMAGE" | base64 -w0)
@@ -269,7 +276,7 @@ jobs:
                 --name hrms-web \
                 --restart unless-stopped \
                 --network app-network \
-                -p 3001:3000 \
+                -p 3601:3000 \
                 --env-file /opt/hrms/.env \
                 "\$OLD_IMAGE"
 

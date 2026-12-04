@@ -1,4 +1,6 @@
 
+# syntax=docker/dockerfile:1.7
+
 FROM node:22-alpine AS base
 
 # Install dependencies
@@ -17,7 +19,12 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN npm run build
+# MongoDB credentials available only during build
+RUN --mount=type=secret,id=mongodb_uri \
+    --mount=type=secret,id=mongodb_db \
+    export MONGODB_URI="$(cat /run/secrets/mongodb_uri)" && \
+    export MONGODB_DB="$(cat /run/secrets/mongodb_db)" && \
+    npm run build
 
 # Production image
 FROM base AS runner
