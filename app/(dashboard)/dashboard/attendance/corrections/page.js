@@ -21,7 +21,7 @@ export default async function AttendanceHistoryPage() {
 
   return (
     <DashboardShell user={safeUser}>
-      <CorrectionApprovalsClient />
+      <CorrectionApprovalsClient user={safeUser} />
     </DashboardShell>
   );
 }

@@ -10,7 +10,12 @@ import {
   CalendarDays,
   UserRound,
   MessageSquare,
+  ShieldCheck,
 } from "lucide-react";
+
+function normalizeCode(code) {
+  return String(code || "").trim().toUpperCase();
+}
 
 function TimeValue({ label, value }) {
   return (
@@ -35,9 +40,12 @@ function CorrectionCard({ item, onReview, reviewing }) {
       return;
     }
 
-    await onReview(item._id, action, remarks);
-    setAction("");
-    setRemarks("");
+    const success = await onReview(item._id, action, remarks);
+
+    if (success) {
+      setAction("");
+      setRemarks("");
+    }
   }
 
   const typeLabels = {
@@ -54,11 +62,13 @@ function CorrectionCard({ item, onReview, reviewing }) {
             {item.employeeName || "Employee"}
             {item.employeeCode ? ` · ${item.employeeCode}` : ""}
           </h3>
+
           <div className="mt-1 flex flex-wrap gap-3 text-xs text-slate-500">
             <span className="flex items-center gap-1">
               <CalendarDays size={13} />
               {item.dateKey}
             </span>
+
             <span className="flex items-center gap-1">
               <Clock size={13} />
               {typeLabels[item.correctionType] || item.correctionType}
@@ -76,11 +86,13 @@ function CorrectionCard({ item, onReview, reviewing }) {
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             Original timings
           </p>
+
           <div className="grid grid-cols-2 gap-3">
             <TimeValue
               label="Check-in"
               value={item.original?.checkIn}
             />
+
             <TimeValue
               label="Check-out"
               value={item.original?.checkOut}
@@ -92,11 +104,13 @@ function CorrectionCard({ item, onReview, reviewing }) {
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             Requested timings
           </p>
+
           <div className="grid grid-cols-2 gap-3">
             <TimeValue
               label="Requested check-in"
               value={item.requested?.checkIn}
             />
+
             <TimeValue
               label="Requested check-out"
               value={item.requested?.checkOut}
@@ -109,7 +123,10 @@ function CorrectionCard({ item, onReview, reviewing }) {
             <MessageSquare size={14} />
             Employee reason
           </p>
-          <p className="text-sm text-slate-700">{item.reason}</p>
+
+          <p className="text-sm text-slate-700">
+            {item.reason}
+          </p>
         </div>
 
         {action && (
@@ -119,6 +136,7 @@ function CorrectionCard({ item, onReview, reviewing }) {
                 ? "Reason for rejection (required)"
                 : "Approval remarks (optional)"}
             </label>
+
             <textarea
               value={remarks}
               onChange={(event) => setRemarks(event.target.value)}
@@ -188,12 +206,14 @@ function CorrectionCard({ item, onReview, reviewing }) {
   );
 }
 
-export default function CorrectionApprovalsClient() {
+export default function CorrectionApprovalsClient({ user }) {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reviewingId, setReviewingId] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  const employeeCode = normalizeCode(user?.employeeCode);
 
   const loadRequests = useCallback(async () => {
     setLoading(true);
@@ -202,28 +222,62 @@ export default function CorrectionApprovalsClient() {
     try {
       const response = await fetch(
         "/api/attendance/corrections?status=pending&page=1&limit=100",
-        { cache: "no-store" }
+        {
+          cache: "no-store",
+          credentials: "include",
+        }
       );
 
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Unable to load requests.");
+        throw new Error(
+          result.message || "Unable to load requests."
+        );
       }
 
-      setRequests(result.requests || []);
+      // Exclude the logged-in employee's own requests.
+      // This applies to HR, Managers and Admins too.
+      const otherEmployeeRequests = (
+        result.requests || []
+      ).filter((item) => {
+        const requestEmployeeCode = normalizeCode(
+          item.employeeCode
+        );
+
+        return (
+          employeeCode &&
+          requestEmployeeCode !== employeeCode
+        );
+      });
+
+      setRequests(otherEmployeeRequests);
     } catch (error) {
       setError(error.message || "Something went wrong.");
+      setRequests([]);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [employeeCode]);
 
   useEffect(() => {
     loadRequests();
   }, [loadRequests]);
 
   async function handleReview(id, action, remarks) {
+    const selectedRequest = requests.find(
+      (item) => String(item._id) === String(id)
+    );
+
+    // Extra client-side protection
+    if (
+      selectedRequest &&
+      normalizeCode(selectedRequest.employeeCode) === employeeCode
+    ) {
+      setError("You cannot approve or reject your own request.");
+      return false;
+    }
+
     setReviewingId(id);
     setError("");
     setMessage("");
@@ -236,18 +290,26 @@ export default function CorrectionApprovalsClient() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ action, remarks }),
+          credentials: "include",
+          body: JSON.stringify({
+            action,
+            remarks,
+          }),
         }
       );
 
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Could not process request.");
+        throw new Error(
+          result.message || "Could not process request."
+        );
       }
 
       setRequests((current) =>
-        current.filter((item) => item._id !== id)
+        current.filter(
+          (item) => String(item._id) !== String(id)
+        )
       );
 
       setMessage(
@@ -255,8 +317,11 @@ export default function CorrectionApprovalsClient() {
           ? "Correction approved successfully."
           : "Correction request rejected."
       );
+
+      return true;
     } catch (error) {
       setError(error.message || "Something went wrong.");
+      return false;
     } finally {
       setReviewingId("");
     }
@@ -264,13 +329,24 @@ export default function CorrectionApprovalsClient() {
 
   return (
     <div className="space-y-6 p-6 md:p-8">
+
+      {/* Header */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
             Attendance Correction Approvals
           </h1>
+
           <p className="mt-1 text-sm text-slate-500">
-            Review employee requests for missed or incorrect attendance timings.
+            Review attendance correction requests submitted by other employees.
+          </p>
+
+          <p className="mt-2 text-xs text-slate-500">
+            Logged in as:{" "}
+            <span className="font-semibold text-slate-700">
+              {user?.name || "User"}
+            </span>
+            {employeeCode && ` · ${employeeCode}`}
           </p>
         </div>
 
@@ -288,38 +364,46 @@ export default function CorrectionApprovalsClient() {
         </button>
       </div>
 
+      {/* Summary */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <Clock size={20} className="text-amber-600" />
+
           <p className="mt-3 text-2xl font-bold text-slate-900">
             {requests.length}
           </p>
+
           <p className="mt-1 text-xs text-slate-500">
-            Pending requests loaded
+            Other employees' pending requests
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <UserRound size={20} className="text-slate-600" />
+
           <p className="mt-3 text-lg font-bold text-slate-900">
             Manager / HR / Admin
           </p>
+
           <p className="mt-1 text-xs text-slate-500">
             Authorized reviewers
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <CheckCircle2 size={20} className="text-emerald-600" />
+          <ShieldCheck size={20} className="text-emerald-600" />
+
           <p className="mt-3 text-lg font-bold text-slate-900">
-            Audit tracked
+            Self-approval blocked
           </p>
+
           <p className="mt-1 text-xs text-slate-500">
-            Decisions are recorded in audit logs
+            Your own requests are excluded
           </p>
         </div>
       </div>
 
+      {/* Messages */}
       {message && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
           {message}
@@ -332,9 +416,25 @@ export default function CorrectionApprovalsClient() {
         </div>
       )}
 
+      {/* Requests */}
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
           Loading correction requests...
+        </div>
+      ) : !employeeCode ? (
+        <div className="rounded-2xl border border-rose-200 bg-white p-12 text-center">
+          <XCircle
+            size={32}
+            className="mx-auto text-rose-500"
+          />
+
+          <h2 className="mt-3 font-semibold text-slate-900">
+            Employee code not found
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Please check your login session.
+          </p>
         </div>
       ) : requests.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
@@ -342,11 +442,13 @@ export default function CorrectionApprovalsClient() {
             size={32}
             className="mx-auto text-emerald-600"
           />
+
           <h2 className="mt-3 font-semibold text-slate-900">
             No pending correction requests
           </h2>
+
           <p className="mt-1 text-sm text-slate-500">
-            New employee requests will appear here.
+            There are no other employees' requests waiting for your review.
           </p>
         </div>
       ) : (

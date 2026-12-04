@@ -18,7 +18,7 @@ export default async function OfficeQrPage() {
 
   return (
     <DashboardShell user={safeUser}>
-      <LateArrivalRequestClient />
+      <LateArrivalRequestClient user={safeUser} />
     </DashboardShell>
   );
 }

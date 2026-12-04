@@ -39,9 +39,6 @@ function validDateKey(value) {
   );
 }
 
-// GET: Employee sees own requests.
-// Manager sees direct reports.
-// Admin and HR see all requests.
 
 export async function GET() {
   try {

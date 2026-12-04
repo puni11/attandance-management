@@ -8,7 +8,6 @@ import {
   Send,
   RefreshCw,
   CheckCircle2,
-  XCircle,
   Clock,
   FileText,
   AlertCircle,
@@ -29,7 +28,7 @@ const statusStyles = {
   rejected: "bg-red-50 text-red-700 border-red-200",
 };
 
-export default function LateArrivalRequestClient() {
+export default function LateArrivalRequestClient({ user }) {
   const [dateKey, setDateKey] = useState(getIndiaDate());
   const [reason, setReason] = useState("");
   const [approvals, setApprovals] = useState([]);
@@ -38,41 +37,74 @@ export default function LateArrivalRequestClient() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // Logged-in employee code
+  const employeeCode = user?.employeeCode;
+
+  // Fetch only the logged-in employee's requests
   const fetchRequests = useCallback(async () => {
+    if (!employeeCode) {
+      setApprovals([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
+      setError("");
 
       const res = await fetch(
         "/api/attendance/late-approvals",
-        { credentials: "include", cache: "no-store" }
+        {
+          credentials: "include",
+          cache: "no-store",
+        }
       );
 
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Unable to load requests.");
+        throw new Error(
+          data.message || "Unable to load requests."
+        );
       }
 
-      setApprovals(data.approvals || []);
+      // Match logged-in employeeCode with API employeeCode
+      const myRequests = (data.approvals || []).filter(
+        (item) =>
+          String(item.employeeCode || "").trim().toUpperCase() ===
+          String(employeeCode).trim().toUpperCase()
+      );
+
+      setApprovals(myRequests);
+
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Something went wrong.");
+      setApprovals([]);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [employeeCode]);
 
   useEffect(() => {
     fetchRequests();
   }, [fetchRequests]);
 
+  // Submit late arrival request
   async function handleSubmit(e) {
     e.preventDefault();
 
     setError("");
     setSuccess("");
 
+    if (!employeeCode) {
+      setError("Employee information not found. Please login again.");
+      return;
+    }
+
     if (reason.trim().length < 5) {
-      setError("Please provide a reason of at least 5 characters.");
+      setError(
+        "Please provide a reason of at least 5 characters."
+      );
       return;
     }
 
@@ -97,25 +129,43 @@ export default function LateArrivalRequestClient() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Request submission failed.");
+        throw new Error(
+          data.message || "Request submission failed."
+        );
       }
 
-      setSuccess(data.message || "Request submitted successfully.");
+      setSuccess(
+        data.message || "Request submitted successfully."
+      );
+
       setReason("");
+
       await fetchRequests();
+
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Something went wrong.");
     } finally {
       setSubmitting(false);
     }
   }
 
+  // Statistics based only on logged-in employee requests
   const pendingCount = approvals.filter(
     (item) => item.status === "pending"
   ).length;
 
+  const approvedCount = approvals.filter(
+    (item) => item.status === "approved"
+  ).length;
+
+  const rejectedCount = approvals.filter(
+    (item) => item.status === "rejected"
+  ).length;
+
   return (
     <div className="space-y-7 p-5 sm:p-8">
+
+      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-sm font-medium text-indigo-600">
@@ -135,19 +185,28 @@ export default function LateArrivalRequestClient() {
 
         <button
           onClick={fetchRequests}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          disabled={loading}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
         >
-          <RefreshCw size={16} />
+          <RefreshCw
+            size={16}
+            className={loading ? "animate-spin" : ""}
+          />
           Refresh
         </button>
       </div>
 
+      {/* Statistics */}
       <div className="grid gap-4 sm:grid-cols-3">
+
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-slate-500">Total requests</span>
+            <span className="text-sm text-slate-500">
+              Total requests
+            </span>
             <FileText className="text-indigo-500" size={20} />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-slate-900">
             {approvals.length}
           </p>
@@ -155,9 +214,12 @@ export default function LateArrivalRequestClient() {
 
         <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-amber-700">Pending</span>
+            <span className="text-sm text-amber-700">
+              Pending
+            </span>
             <Clock className="text-amber-600" size={20} />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-amber-800">
             {pendingCount}
           </p>
@@ -165,16 +227,26 @@ export default function LateArrivalRequestClient() {
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-emerald-700">Approved</span>
-            <CheckCircle2 className="text-emerald-600" size={20} />
+            <span className="text-sm text-emerald-700">
+              Approved
+            </span>
+            <CheckCircle2
+              className="text-emerald-600"
+              size={20}
+            />
           </div>
+
           <p className="mt-3 text-3xl font-bold text-emerald-800">
-            {approvals.filter((item) => item.status === "approved").length}
+            {approvedCount}
           </p>
         </div>
+
       </div>
 
+      {/* Request Form and History */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+
+        {/* Submit Request */}
         <form
           onSubmit={handleSubmit}
           className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
@@ -195,6 +267,8 @@ export default function LateArrivalRequestClient() {
           </div>
 
           <div className="space-y-5">
+
+            {/* Date */}
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Date of late arrival
@@ -217,6 +291,7 @@ export default function LateArrivalRequestClient() {
               </div>
             </div>
 
+            {/* Reason */}
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Reason for late arrival
@@ -237,36 +312,49 @@ export default function LateArrivalRequestClient() {
               </p>
             </div>
 
+            {/* Error */}
             {error && (
               <div className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                <AlertCircle size={17} className="mt-0.5 shrink-0" />
+                <AlertCircle
+                  size={17}
+                  className="mt-0.5 shrink-0"
+                />
                 {error}
               </div>
             )}
 
+            {/* Success */}
             {success && (
               <div className="flex gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
-                <CheckCircle2 size={17} className="shrink-0" />
+                <CheckCircle2
+                  size={17}
+                  className="shrink-0"
+                />
                 {success}
               </div>
             )}
 
+            {/* Submit */}
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !employeeCode}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Send size={17} />
               {submitting ? "Submitting..." : "Submit request"}
             </button>
+
           </div>
         </form>
 
+        {/* My Request History */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+
           <div className="mb-5">
             <h2 className="text-lg font-bold text-slate-900">
               My request history
             </h2>
+
             <p className="mt-1 text-sm text-slate-500">
               Track decisions made by your manager or admin.
             </p>
@@ -276,35 +364,60 @@ export default function LateArrivalRequestClient() {
             <div className="py-12 text-center text-sm text-slate-500">
               Loading requests...
             </div>
+          ) : !employeeCode ? (
+            <div className="rounded-xl border border-dashed border-red-200 py-12 text-center">
+              <AlertCircle
+                size={30}
+                className="mx-auto text-red-400"
+              />
+
+              <p className="mt-3 text-sm font-semibold text-slate-700">
+                Employee information unavailable
+              </p>
+
+              <p className="mt-1 text-xs text-slate-400">
+                Please login again.
+              </p>
+            </div>
           ) : approvals.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 py-12 text-center">
-              <FileText size={30} className="mx-auto text-slate-300" />
+              <FileText
+                size={30}
+                className="mx-auto text-slate-300"
+              />
+
               <p className="mt-3 text-sm font-semibold text-slate-700">
                 No requests yet
               </p>
+
               <p className="mt-1 text-xs text-slate-400">
                 Your submitted requests will appear here.
               </p>
             </div>
           ) : (
             <div className="space-y-3">
+
               {approvals.map((item) => (
                 <div
                   key={item._id}
-                  className="rounded-xl border border-slate-200 p-4"
+                  className="rounded-xl border border-slate-200 p-4 transition hover:border-indigo-200"
                 >
+
                   <div className="flex flex-wrap items-center justify-between gap-2">
+
                     <p className="text-sm font-bold text-slate-900">
                       {item.dateKey}
                     </p>
 
                     <span
                       className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize ${
-                        statusStyles[item.status] || statusStyles.pending
+                        statusStyles[item.status] ||
+                        statusStyles.pending
                       }`}
                     >
                       {item.status}
                     </span>
+
                   </div>
 
                   <p className="mt-3 text-sm leading-6 text-slate-600">
@@ -313,18 +426,27 @@ export default function LateArrivalRequestClient() {
 
                   {item.remarks && (
                     <div className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-                      <span className="font-semibold">Review remarks: </span>
+                      <span className="font-semibold">
+                        Review remarks:{" "}
+                      </span>
                       {item.remarks}
                     </div>
                   )}
 
                   <p className="mt-3 text-xs text-slate-400">
-                    Submitted {new Date(item.createdAt).toLocaleString()}
+                    Submitted{" "}
+                    {new Date(item.createdAt).toLocaleString(
+                      "en-IN",
+                      { timeZone: "Asia/Kolkata" }
+                    )}
                   </p>
+
                 </div>
               ))}
+
             </div>
           )}
+
         </div>
       </div>
     </div>
