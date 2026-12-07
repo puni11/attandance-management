@@ -34,19 +34,19 @@ const initialSettings = {
 
 function Section({ title, description, icon: Icon, children }) {
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white">
-      <div className="flex items-start gap-3 border-b border-gray-100 p-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100">
-          <Icon size={19} className="text-gray-700" />
+    <section className="rounded-[24px] border border-[#EEECE5] bg-white">
+      <div className="flex items-start gap-3 border-b border-[#EEECE5] p-5 sm:p-6">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-[#EEF3DF]">
+          <Icon size={19} className="text-[#687B45]" />
         </div>
 
         <div>
-          <h3 className="font-semibold text-gray-900">{title}</h3>
-          <p className="mt-1 text-sm text-gray-500">{description}</p>
+          <h3 className="font-semibold tracking-tight text-[#252521]">{title}</h3>
+          <p className="mt-1 text-sm leading-6 text-[#85847C]">{description}</p>
         </div>
       </div>
 
-      <div className="grid gap-5 p-5 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-6 p-5 sm:grid-cols-2 sm:p-6">
         {children}
       </div>
     </section>
@@ -55,15 +55,15 @@ function Section({ title, description, icon: Icon, children }) {
 
 function Field({ label, description, children }) {
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium text-gray-700">
+    <div className="space-y-2.5">
+      <label className="text-sm font-medium text-[#687B45]">
         {label}
       </label>
 
       {children}
 
       {description && (
-        <p className="text-xs text-gray-400">{description}</p>
+        <p className="text-xs leading-5 text-[#96948A]">{description}</p>
       )}
     </div>
   );
@@ -77,7 +77,7 @@ function NumberInput({ value, onChange, min = 0, step = 1 }) {
       step={step}
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-50"
+      className="w-full h-12 w-full rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3.5 text-sm text-[#30302A] outline-none transition placeholder:text-[#A09E94] focus:border-[#B8B3A5] focus:bg-white focus:ring-2 focus:ring-[#E8E5DC]"
     />
   );
 }
@@ -88,18 +88,18 @@ function TimeInput({ value, onChange }) {
       type="time"
       value={value || ""}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-50"
+      className="w-full h-12 w-full rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3.5 text-sm text-[#30302A] outline-none transition placeholder:text-[#A09E94] focus:border-[#B8B3A5] focus:bg-white focus:ring-2 focus:ring-[#E8E5DC]"
     />
   );
 }
 
 function Toggle({ label, description, checked, onChange }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-gray-100 p-4">
+    <div className="flex items-center justify-between gap-4 rounded-[17px] border border-[#EEECE5] bg-[#FAF9F6] p-4 sm:p-5">
       <div>
-        <p className="text-sm font-medium text-gray-800">{label}</p>
+        <p className="text-sm font-semibold text-[#393830]">{label}</p>
         {description && (
-          <p className="mt-1 text-xs text-gray-400">{description}</p>
+          <p className="mt-1 text-xs leading-5 text-[#96948A]">{description}</p>
         )}
       </div>
 
@@ -109,7 +109,7 @@ function Toggle({ label, description, checked, onChange }) {
         role="switch"
         aria-checked={checked}
         className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-          checked ? "bg-blue-600" : "bg-gray-300"
+          checked ? "bg-[#252521]" : "bg-[#D8D6CE]"
         }`}
       >
         <span
@@ -211,18 +211,18 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className=" space-y-6 p-8">
+    <div className="min-h-screen space-y-6 bg-[#F3F2EE] p-4 sm:p-6 lg:p-8"><div className="mx-auto max-w-[1440px] space-y-6">
       {/* HEADER */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
-            <Settings size={22} className="text-gray-700" />
-            <h1 className="text-2xl font-bold text-gray-900">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#E8E5DC]"><Settings size={20} className="text-[#55544C]" /></div>
+            <h1 className="text-3xl font-medium tracking-tight text-[#252521] sm:text-[40px]">
               Settings
             </h1>
           </div>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm leading-6 text-[#85847C]">
             Manage your company's attendance policies and configurations.
           </p>
         </div>
@@ -230,7 +230,7 @@ export default function SettingsPage() {
         <button
           onClick={saveSettings}
           disabled={saving}
-          className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#252521] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saving ? (
             <RefreshCw size={17} className="animate-spin" />
@@ -245,10 +245,10 @@ export default function SettingsPage() {
       {/* MESSAGE */}
       {message && (
         <div
-          className={`flex items-center gap-2 rounded-xl border p-4 text-sm ${
+          className={`flex items-center gap-2 rounded-[16px] border p-4 text-sm ${
             message.type === "success"
-              ? "border-green-200 bg-green-50 text-green-700"
-              : "border-red-200 bg-red-50 text-red-700"
+              ? "border-[#DCEBE1] bg-[#E8F2EB] text-[#397653]"
+              : "border-[#F1DAD6] bg-[#FBEFEC] text-[#B85C53]"
           }`}
         >
           {message.type === "success" ? (
@@ -428,15 +428,16 @@ export default function SettingsPage() {
       </Section>
 
       {/* BOTTOM SAVE */}
-      <div className="flex justify-end border-t border-gray-200 pt-5">
+      <div className="flex justify-end border-t border-[#E5E2D9] pt-5">
         <button
           onClick={saveSettings}
           disabled={saving}
-          className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+          className="flex items-center gap-2 rounded-xl bg-[#252521] px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
         >
           <Save size={17} />
           {saving ? "Saving..." : "Save Settings"}
         </button>
+      </div>
       </div>
     </div>
   );

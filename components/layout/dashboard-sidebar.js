@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -16,7 +15,6 @@ import {
   Clock3,
   Clock10,
   ChevronDown,
-  X,
   QrCode,
   History,
   FileClock,
@@ -25,10 +23,12 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 
+import DashboardBottomNav from "./dashboard-bottom-nav";
+
 const navigation = [
   // OVERVIEW
   {
-    title: "OVERVIEW",
+    title: "Overview",
     items: [
       {
         label: "Dashboard",
@@ -41,7 +41,7 @@ const navigation = [
 
   // WORKFORCE
   {
-    title: "WORKFORCE",
+    title: "Workforce",
     items: [
       {
         label: "Employees",
@@ -60,7 +60,7 @@ const navigation = [
 
   // ATTENDANCE
   {
-    title: "ATTENDANCE",
+    title: "Attendance",
     items: [
       {
         label: "Attendance",
@@ -73,12 +73,6 @@ const navigation = [
             label: "Attendance Overview",
             href: "/dashboard/attendance",
             icon: CalendarCheck,
-            roles: ["employee", "manager", "hr", "admin"],
-          },
-          {
-            label: "QR Attendance",
-            href: "/dashboard/attendance/qr",
-            icon: QrCode,
             roles: ["employee", "manager", "hr", "admin"],
           },
           {
@@ -190,7 +184,7 @@ const navigation = [
 
   // SYSTEM
   {
-    title: "SYSTEM",
+    title: "System",
     items: [
       {
         label: "Settings",
@@ -202,257 +196,190 @@ const navigation = [
   },
 ];
 
-export default function DashboardSidebar({
-  user,
-  open = true,
-  onClose,
-}) {
-  const pathname = usePathname();
+const FOCUS =
+  "outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1E]/40";
 
+/**
+ * Responsive navigation:
+ *  - lg and up  -> fixed left sidebar (desktop)
+ *  - below lg   -> floating bottom dock (mobile / tablet)
+ */
+export default function DashboardSidebar({ user }) {
+  const pathname = usePathname();
   const userRole = user?.role?.toLowerCase();
 
   const [expandedMenus, setExpandedMenus] = useState({});
 
-  // ROLE ACCESS
-  const hasAccess = (item) => {
-    return item.roles?.includes(userRole) || false;
-  };
+  /* Groups with only the items / children this role may see */
+  const groups = useMemo(() => {
+    const allowed = (entry) => entry.roles?.includes(userRole) || false;
 
-  // ACTIVE ROUTE
-  const isActive = (href) => {
-    if (href === "/dashboard") {
-      return pathname === href;
-    }
+    return navigation
+      .map((group) => ({
+        ...group,
+        items: group.items.filter(allowed).map((item) => ({
+          ...item,
+          children: item.children?.filter(allowed) ?? [],
+        })),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [userRole]);
 
-    return pathname === href || pathname.startsWith(href + "/");
-  };
+  /* Longest match wins, so nested routes light up only one page */
+  const { activeOwner, activeHref } = useMemo(() => {
+    const isMatch = (href) =>
+      href === "/dashboard"
+        ? pathname === href
+        : pathname === href || pathname.startsWith(href + "/");
 
-  // AUTOMATICALLY EXPAND CURRENT MENU
-  useEffect(() => {
-    const activeMenus = {};
+    let best = { owner: null, href: "" };
 
-    navigation.forEach((group) => {
+    groups.forEach((group) =>
       group.items.forEach((item) => {
-        const visibleChildren = item.children?.filter(hasAccess) || [];
+        const leaves = item.children.length ? item.children : [item];
+        leaves.forEach((leaf) => {
+          if (isMatch(leaf.href) && leaf.href.length > best.href.length) {
+            best = { owner: item.href, href: leaf.href };
+          }
+        });
+      })
+    );
 
-        if (
-          visibleChildren.some((child) => isActive(child.href))
-        ) {
-          activeMenus[item.href] = true;
-        }
-      });
-    });
+    return { activeOwner: best.owner, activeHref: best.href };
+  }, [pathname, groups]);
 
-    setExpandedMenus((previous) => ({
-      ...previous,
-      ...activeMenus,
-    }));
-  }, [pathname, userRole]);
+  // Open the menu that contains the current page
+  useEffect(() => {
+    if (!activeOwner) return;
+    setExpandedMenus((previous) => ({ ...previous, [activeOwner]: true }));
+  }, [activeOwner]);
 
-  // TOGGLE SUBMENU
-  const toggleMenu = (href) => {
-    setExpandedMenus((previous) => ({
-      ...previous,
-      [href]: !previous[href],
-    }));
-  };
-
-  // CLOSE MOBILE SIDEBAR
-  const closeSidebar = () => {
-    onClose?.();
-  };
+  const toggleMenu = (href) =>
+    setExpandedMenus((previous) => ({ ...previous, [href]: !previous[href] }));
 
   return (
     <>
-      {/* MOBILE OVERLAY */}
-      {open && (
-        <div
-          onClick={closeSidebar}
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-        />
-      )}
-
-      <aside
-        className={`
-          fixed inset-y-0 left-0 z-50
-          flex w-[260px] flex-col
-          border-r border-gray-200 bg-white
-          transition-transform duration-300
-          lg:translate-x-0
-          ${open ? "translate-x-0" : "-translate-x-full"}
-        `}
-      >
+      {/* ============ DESKTOP SIDEBAR ============ */}
+      <aside className="fixed inset-y-0 left-0 z-50 hidden w-[260px] flex-col border-r border-black/[0.06] bg-[#F3F2EE] lg:flex">
         {/* BRAND */}
-        <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-gray-100 px-6">
-          <Link
-            href="/dashboard"
-            onClick={closeSidebar}
-            className="flex items-center gap-3"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <Clock3 size={22} />
-            </div>
+        <div className="flex h-[76px] shrink-0 items-center px-6">
+          <Link href="/dashboard" className={`flex items-center gap-3 rounded-full ${FOCUS}`}>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1C1C1E] text-white">
+              <Clock3 size={21} />
+            </span>
 
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">
+            <span>
+              <span className="block text-lg font-medium leading-tight tracking-tight text-[#1C1C1E]">
                 Attendify
-              </h2>
-
-              <p className="text-[11px] text-gray-400">
+              </span>
+              <span className="block text-[11px] text-[#85857d]">
                 Workforce Management
-              </p>
-            </div>
+              </span>
+            </span>
           </Link>
-
-          <button
-            onClick={closeSidebar}
-            className="text-gray-400 lg:hidden"
-          >
-            <X size={20} />
-          </button>
         </div>
 
         {/* NAVIGATION */}
-        <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-7">
-          {navigation.map((group) => {
-            const visibleItems = group.items.filter(hasAccess);
+        <nav aria-label="Main" className="flex-1 space-y-6 overflow-y-auto px-4 pb-6 pt-3">
+          {groups.map((group) => (
+            <div key={group.title}>
+              <p className="mb-2 px-4 text-xs font-medium text-[#85857d]">
+                {group.title}
+              </p>
 
-            if (!visibleItems.length) return null;
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const hasChildren = item.children.length > 0;
+                  const expanded = !!expandedMenus[item.href];
 
-            return (
-              <div key={group.title}>
-                <p className="mb-3 px-3 text-[10px] font-bold tracking-[1.5px] text-gray-400">
-                  {group.title}
-                </p>
+                  const isCurrentPage = !hasChildren && item.href === activeHref;
+                  const ownsCurrentPage = hasChildren && item.href === activeOwner;
 
-                <div className="space-y-1">
-                  {visibleItems.map((item) => {
-                    const Icon = item.icon;
+                  const rowStyle = isCurrentPage
+                    ? "bg-[#1C1C1E] text-white"
+                    : ownsCurrentPage
+                      ? "bg-white text-[#1C1C1E] shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+                      : "text-[#55554f] hover:bg-black/[0.05] hover:text-[#1C1C1E]";
 
-                    const hasChildren = !!item.children?.length;
-
-                    const visibleChildren =
-                      item.children?.filter(hasAccess) || [];
-
-                    const expanded = expandedMenus[item.href];
-
-                    const active = isActive(item.href);
-
-                    const childActive = visibleChildren.some(
-                      (child) => isActive(child.href)
-                    );
-
-                    return (
-                      <div key={item.href}>
-                        {/* PARENT MENU */}
-                        <div
-                          className={`
-                            flex items-center rounded-xl transition-all
-                            ${
-                              active || childActive
-                                ? "bg-blue-50 text-blue-700"
-                                : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-                            }
-                          `}
+                  return (
+                    <div key={item.href}>
+                      {/* PARENT */}
+                      <div className={`flex items-center rounded-full transition-colors ${rowStyle}`}>
+                        <Link
+                          href={item.href}
+                          aria-current={isCurrentPage ? "page" : undefined}
+                          className={`flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-4 text-sm font-medium ${FOCUS}`}
                         >
-                          <Link
-                            href={item.href}
-                            onClick={closeSidebar}
-                            className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-sm font-medium"
+                          <Icon size={18} strokeWidth={1.9} className="shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                        </Link>
+
+                        {hasChildren && (
+                          <button
+                            type="button"
+                            onClick={() => toggleMenu(item.href)}
+                            aria-label={`${expanded ? "Collapse" : "Expand"} ${item.label}`}
+                            aria-expanded={expanded}
+                            className={`mr-1.5 flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-black/[0.06] ${FOCUS}`}
                           >
-                            <Icon
-                              size={19}
-                              strokeWidth={1.9}
-                              className="shrink-0"
+                            <ChevronDown
+                              size={16}
+                              className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
                             />
-
-                            <span className="truncate">
-                              {item.label}
-                            </span>
-                          </Link>
-
-                          {hasChildren && visibleChildren.length > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => toggleMenu(item.href)}
-                              className="px-3 py-3"
-                              aria-label={`Toggle ${item.label}`}
-                              aria-expanded={!!expanded}
-                            >
-                              <ChevronDown
-                                size={16}
-                                className={`transition-transform duration-200 ${
-                                  expanded ? "rotate-180" : ""
-                                }`}
-                              />
-                            </button>
-                          )}
-                        </div>
-
-                        {/* SUBMENU */}
-                        {hasChildren &&
-                          expanded &&
-                          visibleChildren.length > 0 && (
-                            <div className="ml-5 mt-1 space-y-1 border-l border-gray-200 pl-3">
-                              {visibleChildren.map((child) => {
-                                const ChildIcon = child.icon;
-
-                                const childIsActive = isActive(child.href);
-
-                                return (
-                                  <Link
-                                    key={child.href}
-                                    href={child.href}
-                                    onClick={closeSidebar}
-                                    className={`
-                                      flex items-center gap-2.5 rounded-lg
-                                      px-3 py-2.5 text-[12px] font-medium
-                                      transition-all
-                                      ${
-                                        childIsActive
-                                          ? "bg-blue-50 text-blue-700"
-                                          : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-                                      }
-                                    `}
-                                  >
-                                    <ChildIcon
-                                      size={15}
-                                      strokeWidth={1.9}
-                                      className="shrink-0"
-                                    />
-
-                                    <span>{child.label}</span>
-
-                                    {childIsActive && (
-                                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-600" />
-                                    )}
-                                  </Link>
-                                );
-                              })}
-                            </div>
-                          )}
+                          </button>
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
+
+                      {/* SUBMENU */}
+                      {hasChildren && expanded && (
+                        <div className="ml-6 mt-1 space-y-0.5 border-l border-black/10 pl-3">
+                          {item.children.map((child) => {
+                            const ChildIcon = child.icon;
+                            const current = child.href === activeHref;
+
+                            return (
+                              <Link
+                                key={child.href}
+                                href={child.href}
+                                aria-current={current ? "page" : undefined}
+                                className={`flex h-10 items-center gap-2.5 rounded-full px-3.5 text-[13px] font-medium transition-colors ${FOCUS} ${
+                                  current
+                                    ? "bg-[#1C1C1E] text-white"
+                                    : "text-[#6f6f68] hover:bg-black/[0.05] hover:text-[#1C1C1E]"
+                                }`}
+                              >
+                                <ChildIcon size={15} strokeWidth={1.9} className="shrink-0" />
+                                <span className="truncate">{child.label}</span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
+            </div>
+          ))}
         </nav>
 
         {/* FOOTER */}
-        <div className="shrink-0 border-t border-gray-100 p-4">
-          <div className="rounded-xl bg-gray-50 p-3">
-            <p className="text-xs font-semibold text-gray-700">
+        <div className="shrink-0 p-4">
+          <div
+            className="rounded-[22px] p-4"
+            style={{ background: "linear-gradient(160deg,#EBF1DD 0%,#DDE8C9 100%)" }}
+          >
+            <p className="text-sm font-medium text-[#1C1C1E]">
               Attendance Management
             </p>
-
-            <p className="mt-1 text-[11px] text-gray-400">
-              Version 1.0.0
-            </p>
+            <p className="mt-0.5 text-[11px] text-[#6f7a5c]">Version 1.0.0</p>
           </div>
         </div>
       </aside>
+
+      {/* ============ MOBILE / TABLET DOCK ============ */}
+      <DashboardBottomNav user={user} />
     </>
   );
 }

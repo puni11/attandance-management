@@ -267,21 +267,21 @@ export default function DepartmentsClient() {
   }
 
   return (
-    <div className="space-y-6 p-5 sm:p-8">
+    <div className="space-y-7 bg-[#F3F2EE] p-4 sm:p-7">
       {/* Page heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-3xl font-medium tracking-tight text-[#252521] sm:text-[40px]">
             Departments
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#85847C]">
             Organize your workforce into departments and assign department heads.
           </p>
         </div>
 
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#252521] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#45443B]"
         >
           <Plus size={18} />
           Add Department
@@ -290,7 +290,7 @@ export default function DepartmentsClient() {
 
       {/* Notifications */}
       {error && !modalOpen && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex items-start gap-2 rounded-2xl border border-[#F0D8D2] bg-[#FBF0ED] p-4 text-sm text-[#A34D40]">
           <AlertCircle size={18} className="mt-0.5 shrink-0" />
           {error}
           <button
@@ -304,7 +304,7 @@ export default function DepartmentsClient() {
       )}
 
       {success && (
-        <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+        <div className="flex items-center gap-2 rounded-2xl border border-[#D9E7D8] bg-[#EFF5EC] p-4 text-sm text-[#52734E]">
           <CheckCircle2 size={18} />
           {success}
           <button
@@ -337,13 +337,13 @@ export default function DepartmentsClient() {
       </div>
 
       {/* Department table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="overflow-hidden rounded-[24px] border border-[#EEECE5] bg-white">
+        <div className="flex flex-col gap-3 border-b border-[#EEECE5] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-semibold text-slate-900">
+            <h2 className="font-semibold text-[#252521]">
               All Departments
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#929087]">
               {filteredDepartments.length} department(s) found
             </p>
           </div>
@@ -352,20 +352,20 @@ export default function DepartmentsClient() {
             <div className="relative">
               <Search
                 size={17}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A5A298]"
               />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search departments..."
-                className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:w-64"
+                className="w-full w-full rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] py-2.5 pl-9 pr-3 text-sm text-[#35352F] outline-none transition placeholder:text-[#A5A298] focus:border-[#B8B3A5] focus:ring-2 focus:ring-[#E8E5DC] sm:w-64"
               />
             </div>
 
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+              className="rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3 py-2.5 text-sm text-[#45443D] outline-none focus:border-[#B8B3A5]"
             >
               <option value="all">All statuses</option>
               <option value="active">Active</option>
@@ -375,7 +375,7 @@ export default function DepartmentsClient() {
             <button
               onClick={fetchDepartments}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#E8E5DC] bg-white px-4 py-2.5 text-sm font-medium text-[#66655D] transition hover:bg-[#F8F7F2] disabled:opacity-50"
             >
               <RefreshCw
                 size={16}
@@ -387,19 +387,19 @@ export default function DepartmentsClient() {
         </div>
 
         {loading ? (
-          <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-slate-500">
+          <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-[#85847C]">
             <Loader2 size={20} className="animate-spin" />
             Loading departments...
           </div>
         ) : filteredDepartments.length === 0 ? (
           <div className="flex min-h-64 flex-col items-center justify-center px-4 text-center">
-            <div className="mb-3 rounded-2xl bg-slate-100 p-4">
-              <Building2 size={28} className="text-slate-400" />
+            <div className="mb-3 mb-3 rounded-2xl bg-[#F0EFE9] p-4">
+              <Building2 size={28} className="text-[#A5A298]" />
             </div>
-            <h3 className="font-semibold text-slate-800">
+            <h3 className="font-semibold text-[#33332D]">
               No departments found
             </h3>
-            <p className="mt-1 max-w-sm text-sm text-slate-500">
+            <p className="mt-1 max-w-sm text-sm text-[#85847C]">
               {search || statusFilter !== "all"
                 ? "Try changing your search or filters."
                 : "Create your first department to get started."}
@@ -407,7 +407,7 @@ export default function DepartmentsClient() {
             {!search && statusFilter === "all" && (
               <button
                 onClick={openCreateModal}
-                className="mt-4 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+                className="mt-4 text-sm font-semibold text-[#45443B] underline underline-offset-4"
               >
                 + Add your first department
               </button>
@@ -416,7 +416,7 @@ export default function DepartmentsClient() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="bg-[#F8F7F2] text-[11px] uppercase tracking-[0.12em] text-[#929087]">
                 <tr>
                   <th className="px-5 py-4 font-semibold">Department</th>
                   <th className="px-5 py-4 font-semibold">Department Head</th>
@@ -426,22 +426,22 @@ export default function DepartmentsClient() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#F0EEE8]">
                 {filteredDepartments.map((department) => (
                   <tr
                     key={getId(department._id)}
-                    className="transition hover:bg-slate-50/70"
+                    className="transition hover:bg-[#FAF9F6]"
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EEF3DF] text-[#66734A]">
                           <Building2 size={19} />
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-800">
+                          <p className="font-semibold text-[#33332D]">
                             {department.name}
                           </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-[#929087]">
                             Code: {department.code}
                           </p>
                         </div>
@@ -451,7 +451,7 @@ export default function DepartmentsClient() {
                     <td className="px-5 py-4">
                       {department.departmentHead?.name ? (
                         <div className="flex items-center gap-2">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F0EFE9] text-xs font-semibold text-[#77766D]">
                             {department.departmentHead.name
                               .split(" ")
                               .map((part) => part[0])
@@ -460,24 +460,24 @@ export default function DepartmentsClient() {
                               .toUpperCase()}
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-slate-700">
+                            <p className="text-sm font-medium text-[#55544D]">
                               {department.departmentHead.name}
                             </p>
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-[#A5A298]">
                               Department Head
                             </p>
                           </div>
                         </div>
                       ) : (
-                        <span className="text-sm text-slate-400">
+                        <span className="text-sm text-[#A5A298]">
                           Not assigned
                         </span>
                       )}
                     </td>
 
                     <td className="px-5 py-4">
-                      <span className="inline-flex items-center gap-1.5 text-sm text-slate-700">
-                        <Users size={15} className="text-slate-400" />
+                      <span className="inline-flex items-center gap-1.5 text-sm text-[#55544D]">
+                        <Users size={15} className="text-[#A5A298]" />
                         {department.employeeCount || 0}
                       </span>
                     </td>
@@ -545,7 +545,7 @@ export default function DepartmentsClient() {
                 placeholder="e.g. Human Resources"
                 required
                 maxLength={100}
-                className="form-input"
+                className="w-full rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3.5 py-3 text-sm text-[#35352F] outline-none transition placeholder:text-[#A5A298] focus:border-[#B8B3A5] focus:ring-2 focus:ring-[#E8E5DC]"
               />
             </FormField>
 
@@ -558,9 +558,9 @@ export default function DepartmentsClient() {
                 placeholder="e.g. HR"
                 required
                 maxLength={20}
-                className="form-input"
+                className="w-full rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3.5 py-3 text-sm text-[#35352F] outline-none transition placeholder:text-[#A5A298] focus:border-[#B8B3A5] focus:ring-2 focus:ring-[#E8E5DC]"
               />
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-[#A5A298]">
                 Use a unique short code for this department.
               </p>
             </FormField>
@@ -571,7 +571,7 @@ export default function DepartmentsClient() {
                 onChange={(event) =>
                   updateField("departmentHeadId", event.target.value)
                 }
-                className="form-input"
+                className="w-full rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3.5 py-3 text-sm text-[#35352F] outline-none transition placeholder:text-[#A5A298] focus:border-[#B8B3A5] focus:ring-2 focus:ring-[#E8E5DC]"
               >
                 <option value="">No department head assigned</option>
                 {managers.map((manager) => (
@@ -586,7 +586,7 @@ export default function DepartmentsClient() {
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-[#A5A298]">
                 Only active manager accounts should appear here.
               </p>
             </FormField>
@@ -600,16 +600,16 @@ export default function DepartmentsClient() {
                 placeholder="Briefly describe this department..."
                 rows={3}
                 maxLength={500}
-                className="form-input resize-none"
+                className="w-full resize-none rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3.5 py-3 text-sm text-[#35352F] outline-none transition placeholder:text-[#A5A298] focus:border-[#B8B3A5] focus:ring-2 focus:ring-[#E8E5DC]"
               />
             </FormField>
 
-            <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+            <div className="flex justify-end gap-3 border-t border-[#EEECE5] pt-5">
               <button
                 type="button"
                 onClick={closeModal}
                 disabled={saving}
-                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-full border border-[#E8E5DC] px-5 py-2.5 text-sm font-medium text-[#66655D] transition hover:bg-[#F8F7F2]"
               >
                 Cancel
               </button>
@@ -617,7 +617,7 @@ export default function DepartmentsClient() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-full bg-[#252521] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#45443B] disabled:opacity-60"
               >
                 {saving && <Loader2 size={16} className="animate-spin" />}
                 {editingDepartment ? "Save Changes" : "Create Department"}
@@ -635,14 +635,14 @@ export default function DepartmentsClient() {
         >
           <div className="space-y-5">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+              <div className="rounded-2xl bg-[#EEF3DF] p-3.5 text-[#66734A]">
                 <Building2 size={25} />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-slate-900">
+                <h3 className="text-lg font-semibold text-[#252521]">
                   {viewingDepartment.name}
                 </h3>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-[#85847C]">
                   {viewingDepartment.code}
                 </p>
               </div>
@@ -660,7 +660,7 @@ export default function DepartmentsClient() {
             </div>
 
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#A5A298]">
                 Department Head
               </p>
               <p className="mt-1 text-sm text-slate-800">
@@ -669,18 +669,18 @@ export default function DepartmentsClient() {
             </div>
 
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#A5A298]">
                 Description
               </p>
-              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">
+              <p className="mt-1 whitespace-pre-wrap text-sm text-[#55544D]">
                 {viewingDepartment.description || "No description added."}
               </p>
             </div>
 
-            <div className="flex justify-end border-t border-slate-100 pt-4">
+            <div className="flex justify-end border-t border-[#EEECE5] pt-5">
               <button
                 onClick={() => setViewingDepartment(null)}
-                className="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-200"
+                className="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-medium text-[#55544D] hover:bg-slate-200"
               >
                 Close
               </button>
@@ -694,15 +694,15 @@ export default function DepartmentsClient() {
 
 function StatCard({ label, value, icon: Icon }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-[24px] border border-[#EEECE5] bg-white p-5 sm:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="text-sm text-[#85847C]">{label}</p>
+          <p className="mt-2 text-3xl font-medium tracking-tight text-[#252521] sm:text-[40px]">
             {value}
           </p>
         </div>
-        <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+        <div className="rounded-2xl bg-[#EEF3DF] p-3.5 text-[#66734A]">
           <Icon size={21} />
         </div>
       </div>
@@ -715,10 +715,10 @@ function StatusBadge({ status }) {
 
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+      className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ${
         active
-          ? "bg-green-50 text-green-700"
-          : "bg-slate-100 text-slate-600"
+          ? "bg-[#E8F2EB] text-[#52734E]"
+          : "bg-[#F0EFE9] text-[#77766D]"
       }`}
     >
       {active ? "Active" : "Inactive"}
@@ -735,8 +735,8 @@ function ActionButton({ children, title, onClick, danger = false }) {
       onClick={onClick}
       className={`rounded-lg p-2 transition ${
         danger
-          ? "text-slate-400 hover:bg-red-50 hover:text-red-600"
-          : "text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"
+          ? "text-[#A5A298] hover:bg-red-50 hover:text-red-600"
+          : "text-[#A5A298] hover:bg-indigo-50 hover:text-indigo-600"
       }`}
     >
       {children}
@@ -747,24 +747,24 @@ function ActionButton({ children, title, onClick, danger = false }) {
 function Modal({ title, children, onClose }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#252521]/45 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 className="font-semibold text-slate-900">{title}</h2>
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[26px] border border-[#EEECE5] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#EEECE5] px-6 py-5">
+          <h2 className="font-semibold text-[#252521]">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-2 text-[#A5A298] hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close modal"
           >
             <X size={19} />
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-6">{children}</div>
       </div>
     </div>
   );
@@ -773,7 +773,7 @@ function Modal({ title, children, onClose }) {
 function FormField({ label, required = false, children }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-slate-700">
+      <label className="mb-1.5 block text-sm font-medium text-[#55544D]">
         {label}
         {required && <span className="ml-1 text-red-500">*</span>}
       </label>
@@ -784,9 +784,9 @@ function FormField({ label, required = false, children }) {
 
 function DetailItem({ label, value }) {
   return (
-    <div className="rounded-xl bg-slate-50 p-3">
+    <div className="rounded-2xl border border-[#EEECE5] bg-[#F8F7F2] p-4">
       <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 font-semibold capitalize text-slate-800">
+      <p className="mt-1.5 font-semibold capitalize text-[#33332D]">
         {value}
       </p>
     </div>

@@ -24,9 +24,9 @@ function formatDateTime(value) {
 
 function Value({ label, value }) {
   return (
-    <div className="rounded-xl bg-slate-50 p-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 font-semibold text-slate-900">
+    <div className="rounded-[14px] border border-[#EAE8E1] bg-[#F8F7F2] p-3.5">
+      <p className="text-xs text-[#85847C]">{label}</p>
+      <p className="mt-1.5 text-sm font-semibold text-[#252521]">
         {value || "—"}
       </p>
     </div>
@@ -39,9 +39,9 @@ function AuditDetails({ log }) {
   const requested = log.requested || {};
 
   return (
-    <div className="space-y-4 border-t border-slate-100 bg-slate-50/70 p-4">
+    <div className="space-y-5 border-t border-[#EEECE5] bg-[#F8F7F2] p-4 sm:p-5">
       <div>
-        <h3 className="mb-2 text-sm font-semibold text-slate-900">
+        <h3 className="mb-3 text-sm font-semibold text-[#252521]">
           Attendance values
         </h3>
 
@@ -63,7 +63,7 @@ function AuditDetails({ log }) {
 
       {log.action === "attendance_corrected" && (
         <div>
-          <h3 className="mb-2 text-sm font-semibold text-slate-900">
+          <h3 className="mb-3 text-sm font-semibold text-[#252521]">
             Corrected values
           </h3>
 
@@ -86,7 +86,7 @@ function AuditDetails({ log }) {
 
       {log.action === "attendance_correction_rejected" && (
         <div>
-          <h3 className="mb-2 text-sm font-semibold text-slate-900">
+          <h3 className="mb-3 text-sm font-semibold text-[#252521]">
             Requested values
           </h3>
 
@@ -102,7 +102,7 @@ function AuditDetails({ log }) {
         <Value label="Reviewer remarks" value={log.reviewRemarks} />
       </div>
 
-      <div className="flex flex-wrap gap-4 text-xs text-slate-500">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-[#E8E5DC] pt-3 text-xs text-[#85847C]">
         <span>
           Reviewer: {log.performedBy?.name || "Unavailable"}
         </span>
@@ -177,12 +177,12 @@ export default function AttendanceAuditClient({ role }) {
 
   return (
     <div className="space-y-6 p-6 md:p-8">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-3xl font-medium tracking-tight text-[#252521] sm:text-[40px]">
             Attendance Audit Logs
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm text-[#85847C]">
             Track attendance corrections and review decisions.
           </p>
         </div>
@@ -191,7 +191,7 @@ export default function AttendanceAuditClient({ role }) {
           type="button"
           onClick={() => loadLogs(page)}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-full bg-[#252521] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#45443D] disabled:opacity-50"
         >
           <RefreshCw
             size={16}
@@ -202,44 +202,44 @@ export default function AttendanceAuditClient({ role }) {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="rounded-[22px] border border-[#E4EBD4] bg-[#EEF3DF] p-4 sm:p-5">
           <ShieldCheck className="text-slate-500" size={20} />
-          <p className="mt-3 text-lg font-bold text-slate-900">
+          <p className="mt-3 text-lg font-semibold text-[#252521]">
             Audit Trail
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#85847C]">
             Approved and rejected correction actions
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="rounded-[22px] border border-[#DDEDE5] bg-[#E6F3EC] p-4 sm:p-5">
           <UserRound className="text-slate-500" size={20} />
-          <p className="mt-3 text-lg font-bold text-slate-900">
+          <p className="mt-3 text-lg font-semibold text-[#252521]">
             {role === "employee"
               ? "My Records"
               : role === "manager"
                 ? "Team Records"
                 : "Organization Records"}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#85847C]">
             Visibility based on your role
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="rounded-[22px] border border-[#E8E0F1] bg-[#F0EAF7] p-4 sm:p-5">
           <Search className="text-slate-500" size={20} />
-          <p className="mt-3 text-lg font-bold text-slate-900">
+          <p className="mt-3 text-lg font-semibold text-[#252521]">
             {pagination.total || 0}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#85847C]">
             Matching audit entries
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 rounded-[24px] border border-[#EEECE5] bg-white p-5 sm:grid-cols-2 sm:p-6">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+          <label className="mb-2 block text-xs font-medium text-[#77766E]">
             Filter by date
           </label>
           <div className="relative">
@@ -251,19 +251,19 @@ export default function AttendanceAuditClient({ role }) {
               type="date"
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-slate-400"
+              className="w-full rounded-[14px] border border-[#E8E5DC] bg-[#F8F7F2] py-3 pl-10 pr-3 text-sm text-[#30302A] outline-none transition focus:border-[#B9B5A8] focus:ring-2 focus:ring-[#E8E5DC]"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+          <label className="mb-2 block text-xs font-medium text-[#77766E]">
             Audit action
           </label>
           <select
             value={action}
             onChange={(event) => setAction(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-slate-400"
+            className="w-full rounded-[14px] border border-[#E8E5DC] bg-[#F8F7F2] px-3 py-3 text-sm text-[#30302A] outline-none transition focus:border-[#B9B5A8] focus:ring-2 focus:ring-[#E8E5DC]"
           >
             <option value="all">All Actions</option>
             <option value="attendance_corrected">
@@ -277,14 +277,14 @@ export default function AttendanceAuditClient({ role }) {
 
         {role === "admin" || role === "hr" ? (
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+            <label className="mb-2 block text-xs font-medium text-[#77766E]">
               Employee ID (optional)
             </label>
             <input
               value={employeeId}
               onChange={(event) => setEmployeeId(event.target.value)}
               placeholder="Enter employee MongoDB ID"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-slate-400"
+              className="w-full rounded-[14px] border border-[#E8E5DC] bg-[#F8F7F2] px-3 py-3 text-sm text-[#30302A] outline-none transition focus:border-[#B9B5A8] focus:ring-2 focus:ring-[#E8E5DC]"
             />
           </div>
         ) : null}
@@ -296,23 +296,23 @@ export default function AttendanceAuditClient({ role }) {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-4 py-4">
-          <h2 className="font-semibold text-slate-900">
+      <div className="overflow-hidden rounded-[24px] border border-[#EEECE5] bg-white">
+        <div className="border-b border-[#EEECE5] px-5 py-5 sm:px-6">
+          <h2 className="font-semibold text-[#252521]">
             Audit History
           </h2>
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-sm text-slate-500">
+          <div className="p-14 text-center text-sm text-[#85847C]">
             Loading audit history...
           </div>
         ) : logs.length === 0 ? (
-          <div className="p-12 text-center text-sm text-slate-500">
+          <div className="p-14 text-center text-sm text-[#85847C]">
             No audit entries found.
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#EEECE5]">
             {logs.map((log) => {
               const expanded = expandedId === log._id;
               const approved = log.action === "attendance_corrected";
@@ -324,27 +324,27 @@ export default function AttendanceAuditClient({ role }) {
                     onClick={() =>
                       setExpandedId(expanded ? "" : log._id)
                     }
-                    className="flex w-full flex-col justify-between gap-3 px-4 py-4 text-left hover:bg-slate-50 sm:flex-row sm:items-center"
+                    className="flex w-full flex-col justify-between gap-3 px-5 py-5 text-left transition hover:bg-[#FAF9F6] sm:flex-row sm:items-center sm:px-6"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div
                         className={`rounded-xl p-2 ${
                           approved
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-rose-50 text-rose-700"
+                            ? "bg-[#E4F2E9] text-[#397653]"
+                            : "bg-[#FBE9E7] text-[#B85C53]"
                         }`}
                       >
                         <ShieldCheck size={18} />
                       </div>
 
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-slate-900">
+                        <p className="truncate font-semibold text-[#252521]">
                           {log.employee?.name || "Unknown employee"}
                           {log.employee?.employeeCode
                             ? ` · ${log.employee.employeeCode}`
                             : ""}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-[#85847C]">
                           {log.dateKey} ·{" "}
                           {approved
                             ? "Correction approved"
@@ -358,13 +358,13 @@ export default function AttendanceAuditClient({ role }) {
                         <p
                           className={`text-xs font-semibold ${
                             approved
-                              ? "text-emerald-700"
-                              : "text-rose-700"
+                              ? "text-[#397653]"
+                              : "text-[#B85C53]"
                           }`}
                         >
                           {approved ? "Approved" : "Rejected"}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-[#85847C]">
                           {formatDateTime(log.createdAt)}
                         </p>
                       </div>
@@ -384,17 +384,17 @@ export default function AttendanceAuditClient({ role }) {
           </div>
         )}
 
-        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">
+        <div className="flex items-center justify-between border-t border-[#EEECE5] px-5 py-4 sm:px-6">
           <button
             type="button"
             disabled={loading || page <= 1}
             onClick={() => loadLogs(page - 1)}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-40"
+            className="rounded-full border border-[#E8E5DC] bg-[#F8F7F2] px-4 py-2 text-sm font-medium text-[#66655D] transition hover:bg-[#EFEEE8] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Previous
           </button>
 
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-[#85847C]">
             Page {pagination.page || 1} of {pagination.totalPages || 0}
           </span>
 
@@ -406,7 +406,7 @@ export default function AttendanceAuditClient({ role }) {
               page >= pagination.totalPages
             }
             onClick={() => loadLogs(page + 1)}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-40"
+            className="rounded-full border border-[#E8E5DC] bg-[#F8F7F2] px-4 py-2 text-sm font-medium text-[#66655D] transition hover:bg-[#EFEEE8] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Next
           </button>

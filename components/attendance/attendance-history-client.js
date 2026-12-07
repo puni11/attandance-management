@@ -8,16 +8,56 @@ import {
   MapPin,
   Building2,
   Monitor,
+  HomeIcon,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
   Filter,
+  CheckCircle2,
+  History,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
+const INK = "text-[#1C1C1E]";
+const MUTED = "text-[#85857d]";
+
+const TONES = {
+  sage: "linear-gradient(160deg,#EBF1DD 0%,#DDE8C9 100%)",
+  sky: "linear-gradient(160deg,#E6EDFB 0%,#D6E2F7 100%)",
+  cream: "#F7EFD6",
+  lavender: "#E9E2F5",
+  peach: "#FAE7DB",
+  mint: "#DFF1E8",
+  white: "#FFFFFF",
+};
+
+function Card({ tone = "white", className = "", children }) {
+  return (
+    <section
+      className={`rounded-[28px] p-5 sm:p-6 ${className}`}
+      style={{ background: TONES[tone] }}
+    >
+      {children}
+    </section>
+  );
+}
+
+function Dot({ color, children }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-sm text-[#55554f]">
+      <span
+        className="h-2 w-2 rounded-full"
+        style={{ background: color }}
+      />
+      {children}
+    </span>
+  );
+}
+
 function formatMinutes(value) {
   const minutes = Number(value || 0);
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
 
 function formatDate(value) {
@@ -34,16 +74,16 @@ function formatDate(value) {
 
 function StatusBadge({ status }) {
   const styles = {
-    present: "bg-green-50 text-green-700",
-    late: "bg-orange-50 text-orange-700",
-    half_day: "bg-amber-50 text-amber-700",
-    late_pending: "bg-blue-50 text-blue-700",
+    present: "bg-[#D5E8CF] text-[#3F6B35]",
+    late: "bg-[#FAE7DB] text-[#A35F35]",
+    half_day: "bg-[#F7EFD6] text-[#98732D]",
+    late_pending: "bg-[#DCE6F7] text-[#3D4F8A]",
   };
 
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-        styles[status] || "bg-gray-100 text-gray-700"
+      className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium capitalize ${
+        styles[status] || "bg-[#ECEBE6] text-[#66665F]"
       }`}
     >
       {String(status || "unknown").replaceAll("_", " ")}
@@ -51,29 +91,148 @@ function StatusBadge({ status }) {
   );
 }
 
+
 function LocationDetails({ location, title }) {
-  if (!location?.latitude || !location?.longitude) {
-    return <span className="text-gray-400">Not available</span>;
+  const [isOpen, setIsOpen] = useState(false);
+
+  if (
+    location?.latitude == null ||
+    location?.longitude == null
+  ) {
+    return (
+      <span className="text-xs text-[#aaa9a1]">
+        Not available
+      </span>
+    );
   }
 
-  const url = `https://www.google.com/maps?q=${location.latitude},${location.longitude}`;
+  const latitude = location.latitude;
+  const longitude = location.longitude;
+
+  const mapUrl = `https://maps.google.com/maps?q=${latitude},${longitude}&z=17&output=embed`;
 
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex items-center gap-1 text-xs text-violet-700 hover:underline"
-      title={title}
+    <>
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#697D55] transition-colors hover:text-[#1C1C1E] hover:underline"
+      >
+        <MapPin size={13} />
+        View location
+      </button>
+
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() => setIsOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title || "Attendance location"}
+            className="w-full max-w-2xl overflow-hidden rounded-[28px] bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-3 border-b border-[#EEEDE8] p-5">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#DFF1E8] text-[#54785D]">
+                    <MapPin size={17} />
+                  </span>
+
+                  <div>
+                    <h3 className="font-medium text-[#1C1C1E]">
+                      {title || "Attendance Location"}
+                    </h3>
+                    <p className="text-xs text-[#85857d]">
+                      Recorded GPS location
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F2EE] text-[#55554f] transition-colors hover:bg-[#E9E7E0]"
+                aria-label="Close map"
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            {/* Map */}
+            <div className="p-4">
+              <div className="overflow-hidden rounded-[20px] bg-[#F3F2EE]">
+                <iframe
+                  title={title || "Attendance location map"}
+                  src={mapUrl}
+                  width="100%"
+                  height="380"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+
+              {/* Coordinates */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F3F2EE] p-4">
+                <div>
+                  <p className="text-xs text-[#85857d]">
+                    Latitude / Longitude
+                  </p>
+                  <p className="mt-1 text-sm font-medium tabular-nums text-[#1C1C1E]">
+                    {Number(latitude).toFixed(6)},{" "}
+                    {Number(longitude).toFixed(6)}
+                  </p>
+                </div>
+
+                <a
+                  href={`https://www.google.com/maps?q=${latitude},${longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full bg-[#1C1C1E] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#3b3b3d]"
+                >
+                  Open in Google Maps
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+
+function StatCard({ title, value, icon: Icon, tone = "white", description }) {
+  return (
+    <div
+      className="rounded-[24px] p-4 sm:p-5"
+      style={{ background: TONES[tone] }}
     >
-      <MapPin size={13} />
-      View location
-    </a>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-[#6f6f68]">{title}</p>
+        <Icon size={18} className="text-[#6f7a5c]" />
+      </div>
+
+      <p className={`mt-3 text-3xl font-light tabular-nums ${INK}`}>
+        {value}
+      </p>
+
+      {description && (
+        <p className="mt-1 text-[11px] text-[#85857d]">{description}</p>
+      )}
+    </div>
   );
 }
 
 export default function AttendanceHistoryClient() {
   const [records, setRecords] = useState([]);
+
   const [summary, setSummary] = useState({
     totalDays: 0,
     presentDays: 0,
@@ -98,39 +257,57 @@ export default function AttendanceHistoryClient() {
 
   const [loading, setLoading] = useState(true);
 
-  const fetchHistory = useCallback(async (page = 1) => {
-    try {
-      setLoading(true);
+  const fetchHistory = useCallback(
+    async (page = 1) => {
+      try {
+        setLoading(true);
 
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "10",
-      });
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: "10",
+        });
 
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value) params.set(key, value);
-      });
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value) params.set(key, value);
+        });
 
-      const response = await fetch(
-        `/api/attendance/history?${params.toString()}`,
-        { cache: "no-store" }
-      );
+        const response = await fetch(
+          `/api/attendance/history?${params.toString()}`,
+          { cache: "no-store" }
+        );
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to load attendance.");
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to load attendance.");
+        }
+
+        setRecords(data.attendance || []);
+
+        setSummary({
+          totalDays: 0,
+          presentDays: 0,
+          lateDays: 0,
+          halfDays: 0,
+          totalWorkedMinutes: 0,
+          ...(data.summary || {}),
+        });
+
+        setPagination({
+          page: 1,
+          limit: 10,
+          total: 0,
+          totalPages: 0,
+          ...(data.pagination || {}),
+        });
+      } catch (error) {
+        toast.error(error.message || "Unable to load attendance.");
+      } finally {
+        setLoading(false);
       }
-
-      setRecords(data.attendance || []);
-      setSummary(data.summary || {});
-      setPagination(data.pagination || {});
-    } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters]);
+    },
+    [filters]
+  );
 
   useEffect(() => {
     fetchHistory(1);
@@ -152,368 +329,452 @@ export default function AttendanceHistoryClient() {
     });
   };
 
-  const StatCard = ({ title, value, icon: Icon, description }) => (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">{title}</p>
-        <Icon size={19} className="text-violet-600" />
-      </div>
-
-      <p className="mt-3 text-2xl font-bold text-gray-900">
-        {value}
-      </p>
-
-      {description && (
-        <p className="mt-1 text-xs text-gray-400">{description}</p>
-      )}
-    </div>
-  );
+  const hasFilters = Object.values(filters).some(Boolean);
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Attendance History
-          </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            View your previous attendance and working hours.
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#F3F2EE]">
+      <div className="mx-auto w-full max-w-[1400px] space-y-5 p-4 sm:p-6 lg:p-8">
 
-        <button
-          type="button"
-          onClick={() => fetchHistory(pagination.page || 1)}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-        >
-          <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-          Refresh
-        </button>
-      </div>
-
-      {/* Summary */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          title="Total Records"
-          value={summary.totalDays || 0}
-          icon={CalendarDays}
-          description="Matching attendance records"
-        />
-
-        <StatCard
-          title="Present"
-          value={summary.presentDays || 0}
-          icon={CheckCircleIcon}
-        />
-
-        <StatCard
-          title="Late"
-          value={summary.lateDays || 0}
-          icon={Clock3}
-        />
-
-        <StatCard
-          title="Half Days"
-          value={summary.halfDays || 0}
-          icon={CalendarDays}
-        />
-      </div>
-
-      {/* Filters */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5">
-        <div className="mb-4 flex items-center gap-2">
-          <Filter size={18} className="text-violet-600" />
-          <h2 className="font-semibold text-gray-900">
-            Filter Attendance
-          </h2>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {/* Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-gray-500">
-              From Date
-            </label>
-            <input
-              type="date"
-              value={filters.from}
-              max={filters.to || undefined}
-              onChange={(event) => updateFilter("from", event.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500"
-            />
-          </div>
+            <Dot color="#A78BD0">Attendance overview</Dot>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-gray-500">
-              To Date
-            </label>
-            <input
-              type="date"
-              value={filters.to}
-              min={filters.from || undefined}
-              onChange={(event) => updateFilter("to", event.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-gray-500">
-              Attendance Mode
-            </label>
-            <select
-              value={filters.mode}
-              onChange={(event) => updateFilter("mode", event.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500"
+            <h1
+              className={`mt-2 text-[38px] font-light leading-tight tracking-tight sm:text-5xl ${INK}`}
             >
-              <option value="">All Modes</option>
-              <option value="office">Office</option>
-              <option value="web">Web</option>
-            </select>
-          </div>
+              Attendance History
+            </h1>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-gray-500">
-              Status
-            </label>
-            <select
-              value={filters.status}
-              onChange={(event) => updateFilter("status", event.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500"
-            >
-              <option value="">All Statuses</option>
-              <option value="present">Present</option>
-              <option value="late">Late</option>
-              <option value="half_day">Half Day</option>
-            </select>
-          </div>
-
-          <div className="flex items-end">
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50"
-            >
-              Clear Filters
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Records */}
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 p-5">
-          <h2 className="font-semibold text-gray-900">
-            Attendance Records
-          </h2>
-
-          <span className="text-xs text-gray-500">
-            {pagination.total || 0} records found
-          </span>
-        </div>
-
-        {loading ? (
-          <div className="flex justify-center py-16">
-            <RefreshCw className="animate-spin text-violet-600" />
-          </div>
-        ) : records.length === 0 ? (
-          <div className="px-5 py-16 text-center">
-            <CalendarDays className="mx-auto text-gray-300" size={38} />
-            <p className="mt-3 font-semibold text-gray-700">
-              No attendance records found
-            </p>
-            <p className="mt-1 text-sm text-gray-400">
-              Try changing your filters.
+            <p className="mt-2 text-sm text-[#85857d]">
+              View your previous attendance and working hours.
             </p>
           </div>
-        ) : (
-          <>
-            {/* Desktop table */}
-            <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full min-w-[1050px] text-left">
-                <thead className="bg-gray-50 text-xs uppercase text-gray-500">
-                  <tr>
-                    <th className="px-5 py-4">Date</th>
-                    <th className="px-5 py-4">Mode</th>
-                    <th className="px-5 py-4">Check In</th>
-                    <th className="px-5 py-4">Check Out</th>
-                    <th className="px-5 py-4">Working Hours</th>
-                    <th className="px-5 py-4">Status</th>
-                    <th className="px-5 py-4">Locations</th>
-                  </tr>
-                </thead>
 
-                <tbody className="divide-y divide-gray-100">
-                  {records.map((record) => (
-                    <tr key={record._id} className="hover:bg-gray-50">
-                      <td className="px-5 py-4 text-sm font-medium text-gray-800">
-                        {formatDate(record.dateKey)}
-                      </td>
+          <button
+            type="button"
+            onClick={() => fetchHistory(pagination.page || 1)}
+            disabled={loading}
+            className="flex h-11 items-center gap-2 rounded-full bg-[#1C1C1E] px-5 text-sm font-medium text-white transition-transform hover:scale-[1.02] disabled:opacity-50"
+          >
+            <RefreshCw
+              size={15}
+              className={loading ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
+        </div>
 
-                      <td className="px-5 py-4">
-                        <span className="inline-flex items-center gap-2 text-sm capitalize text-gray-700">
-                          {record.attendanceType === "office" ? (
-                            <Building2 size={16} />
-                          ) : (
-                            <Monitor size={16} />
-                          )}
-                          {record.attendanceType}
-                          {record.isSaturdayWfh && (
-                            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
-                              Saturday WFH
-                            </span>
-                          )}
-                        </span>
-                      </td>
+        {/* Summary cards */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          <StatCard
+            title="Total Records"
+            value={summary.totalDays || 0}
+            icon={CalendarDays}
+            tone="sage"
+            description="Matching records"
+          />
 
-                      <td className="px-5 py-4 text-sm text-gray-700">
-                        {record.checkIn?.time || "--"}
-                      </td>
+          <StatCard
+            title="Present"
+            value={summary.presentDays || 0}
+            icon={CheckCircle2}
+            tone="mint"
+            description="Present days"
+          />
 
-                      <td className="px-5 py-4 text-sm text-gray-700">
-                        {record.checkOut?.time || "Not checked out"}
-                      </td>
+          <StatCard
+            title="Late"
+            value={summary.lateDays || 0}
+            icon={Clock3}
+            tone="peach"
+            description="Late arrivals"
+          />
 
-                      <td className="px-5 py-4 text-sm font-medium text-gray-700">
-                        {formatMinutes(record.workedMinutes)}
-                      </td>
+          <StatCard
+            title="Half Days"
+            value={summary.halfDays || 0}
+            icon={CalendarDays}
+            tone="lavender"
+            description="Half-day attendance"
+          />
+        </div>
 
-                      <td className="px-5 py-4">
-                        <StatusBadge status={record.status} />
-                      </td>
+        {/* Filters */}
+        <Card tone="white">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E9E2F5] text-[#77649B]">
+                <Filter size={17} />
+              </span>
 
-                      <td className="px-5 py-4">
-                        <div className="flex flex-col items-start gap-2">
-                          <LocationDetails
-                            location={record.checkIn}
-                            title="Check-in location"
-                          />
-                          {record.checkOut && (
-                            <LocationDetails
-                              location={record.checkOut}
-                              title="Check-out location"
-                            />
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div>
+                <h2 className={`font-medium ${INK}`}>
+                  Filter attendance
+                </h2>
+                <p className="text-xs text-[#85857d]">
+                  Find records by date, mode or status
+                </p>
+              </div>
             </div>
 
-            {/* Mobile cards */}
-            <div className="divide-y divide-gray-100 lg:hidden">
-              {records.map((record) => (
-                <div key={record._id} className="space-y-4 p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-gray-900">
-                        {formatDate(record.dateKey)}
-                      </p>
-                      <p className="mt-1 flex items-center gap-1.5 text-xs capitalize text-gray-500">
-                        {record.attendanceType === "office" ? (
-                          <Building2 size={14} />
-                        ) : (
-                          <Monitor size={14} />
-                        )}
-                        {record.attendanceType}
-                        {record.isSaturdayWfh && " · Saturday WFH"}
-                      </p>
-                    </div>
-                    <StatusBadge status={record.status} />
-                  </div>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F2EE] px-4 py-2 text-xs font-medium text-[#66665F] transition-colors hover:bg-[#E9E7E0]"
+              >
+                <X size={13} />
+                Clear filters
+              </button>
+            )}
+          </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-xs text-gray-400">Check In</p>
-                      <p className="mt-1 text-sm font-semibold text-gray-800">
-                        {record.checkIn?.time || "--"}
-                      </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label className="mb-2 block text-xs font-medium text-[#85857d]">
+                From date
+              </label>
+              <input
+                type="date"
+                value={filters.from}
+                max={filters.to || undefined}
+                onChange={(event) =>
+                  updateFilter("from", event.target.value)
+                }
+                className="h-11 w-full rounded-xl border border-[#E9E7E0] bg-[#F9F8F5] px-3 text-sm text-[#1C1C1E] outline-none transition-colors focus:border-[#9BAE84]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-medium text-[#85857d]">
+                To date
+              </label>
+              <input
+                type="date"
+                value={filters.to}
+                min={filters.from || undefined}
+                onChange={(event) =>
+                  updateFilter("to", event.target.value)
+                }
+                className="h-11 w-full rounded-xl border border-[#E9E7E0] bg-[#F9F8F5] px-3 text-sm text-[#1C1C1E] outline-none transition-colors focus:border-[#9BAE84]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-medium text-[#85857d]">
+                Attendance mode
+              </label>
+              <select
+                value={filters.mode}
+                onChange={(event) =>
+                  updateFilter("mode", event.target.value)
+                }
+                className="h-11 w-full rounded-xl border border-[#E9E7E0] bg-[#F9F8F5] px-3 text-sm text-[#1C1C1E] outline-none focus:border-[#9BAE84]"
+              >
+                <option value="">All Modes</option>
+                <option value="office">Office</option>
+                <option value="web">WFH</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-medium text-[#85857d]">
+                Status
+              </label>
+              <select
+                value={filters.status}
+                onChange={(event) =>
+                  updateFilter("status", event.target.value)
+                }
+                className="h-11 w-full rounded-xl border border-[#E9E7E0] bg-[#F9F8F5] px-3 text-sm text-[#1C1C1E] outline-none focus:border-[#9BAE84]"
+              >
+                <option value="">All Statuses</option>
+                <option value="present">Present</option>
+                <option value="late">Late</option>
+                <option value="half_day">Half Day</option>
+              </select>
+            </div>
+          </div>
+        </Card>
+
+        {/* Attendance Records */}
+        <Card tone="white" className="!p-0 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DFF1E8] text-[#54785D]">
+                <History size={18} />
+              </span>
+
+              <div>
+                <h2 className={`font-medium ${INK}`}>
+                  Attendance Records
+                </h2>
+                <p className="text-xs text-[#85857d]">
+                  Your attendance activity
+                </p>
+              </div>
+            </div>
+
+            <span className="rounded-full bg-[#F3F2EE] px-3 py-1.5 text-xs text-[#6f6f68]">
+              {pagination.total || 0} records
+            </span>
+          </div>
+
+          <div className="h-px bg-[#EEEDE8]" />
+
+          {loading ? (
+            <div className="flex min-h-[240px] items-center justify-center">
+              <RefreshCw
+                size={23}
+                className="animate-spin text-[#81966C]"
+              />
+            </div>
+          ) : records.length === 0 ? (
+            <div className="flex min-h-[260px] flex-col items-center justify-center px-5 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F3F2EE] text-[#85857d]">
+                <CalendarDays size={25} />
+              </span>
+
+              <h3 className={`mt-4 font-medium ${INK}`}>
+                No attendance records found
+              </h3>
+
+              <p className="mt-1 text-sm text-[#85857d]">
+                Try changing your filters to see more records.
+              </p>
+
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-4 rounded-full bg-[#1C1C1E] px-5 py-2 text-xs font-medium text-white"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Desktop table */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[950px] border-collapse text-left">
+                  <thead>
+                    <tr className="bg-[#F8F7F3] text-[10px] font-semibold uppercase tracking-wider text-[#85857d]">
+                      <th className="px-5 py-4 font-medium">Date</th>
+                      <th className="px-5 py-4 font-medium">Mode</th>
+                      <th className="px-5 py-4 font-medium">Check In</th>
+                      <th className="px-5 py-4 font-medium">Check Out</th>
+                      <th className="px-5 py-4 font-medium">Working Hours</th>
+                      <th className="px-5 py-4 font-medium">Status</th>
+                      <th className="px-5 py-4 font-medium">Locations</th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-[#EEEDE8]">
+                    {records.map((record) => (
+                      <tr
+                        key={record._id}
+                        className="transition-colors hover:bg-[#FAF9F6]"
+                      >
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <p className={`text-sm font-medium ${INK}`}>
+                            {formatDate(record.dateKey)}
+                          </p>
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F3F2EE] text-[#6f6f68]">
+                              {record.attendanceType === "office" ? (
+                                <Building2 size={15} />
+                              ) : (
+                                <HomeIcon size={15} />
+                              )}
+                            </span>
+
+                            <div>
+                              <p className="text-sm font-medium capitalize text-[#44443F]">
+                                {record.attendanceType === "web"
+                                  ? "WFH"
+                                  : record.attendanceType || "-"}
+                              </p>
+
+                              {record.isSaturdayWfh && (
+                                <p className="text-[10px] text-[#85857d]">
+                                  Saturday WFH
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <span className="text-sm font-medium tabular-nums text-[#44443F]">
+                            {record.checkIn?.time || "--"}
+                          </span>
+                        </td>
+
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <span className="text-sm tabular-nums text-[#6f6f68]">
+                            {record.checkOut?.time || "--"}
+                          </span>
+                        </td>
+
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <span className="text-sm font-medium tabular-nums text-[#44443F]">
+                            {formatMinutes(record.workedMinutes)}
+                          </span>
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <StatusBadge status={record.status} />
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <div className="flex flex-col items-start gap-1.5">
+                            <LocationDetails
+                              location={record.checkIn}
+                              title="Check-in location"
+                            />
+
+                            {record.checkOut && (
+                              <LocationDetails
+                                location={record.checkOut}
+                                title="Check-out location"
+                              />
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile cards */}
+              <div className="divide-y divide-[#EEEDE8] md:hidden">
+                {records.map((record) => (
+                  <div key={record._id} className="space-y-4 p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E9E2F5] text-[#77649B]">
+                          <CalendarDays size={17} />
+                        </span>
+
+                        <div>
+                          <p className={`text-sm font-medium ${INK}`}>
+                            {formatDate(record.dateKey)}
+                          </p>
+
+                          <p className="mt-0.5 flex items-center gap-1.5 text-xs capitalize text-[#85857d]">
+                            {record.attendanceType === "office" ? (
+                              <Building2 size={13} />
+                            ) : (
+                              <HomeIcon size={13} />
+                            )}
+
+                            {record.attendanceType === "web"
+                              ? "WFH"
+                              : record.attendanceType || "-"}
+
+                            {record.isSaturdayWfh && " · Saturday WFH"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <StatusBadge status={record.status} />
                     </div>
 
-                    <div>
-                      <p className="text-xs text-gray-400">Check Out</p>
-                      <p className="mt-1 text-sm font-semibold text-gray-800">
-                        {record.checkOut?.time || "--"}
-                      </p>
-                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-2xl bg-[#F3F2EE] p-3">
+                        <p className="text-[11px] text-[#85857d]">
+                          Check In
+                        </p>
+                        <p className={`mt-1 text-sm font-medium tabular-nums ${INK}`}>
+                          {record.checkIn?.time || "--"}
+                        </p>
+                      </div>
 
-                    <div>
-                      <p className="text-xs text-gray-400">Working Hours</p>
-                      <p className="mt-1 text-sm font-semibold text-gray-800">
-                        {formatMinutes(record.workedMinutes)}
-                      </p>
-                    </div>
+                      <div className="rounded-2xl bg-[#F3F2EE] p-3">
+                        <p className="text-[11px] text-[#85857d]">
+                          Check Out
+                        </p>
+                        <p className={`mt-1 text-sm font-medium tabular-nums ${INK}`}>
+                          {record.checkOut?.time || "--"}
+                        </p>
+                      </div>
 
-                    <div>
-                      <p className="text-xs text-gray-400">Locations</p>
-                      <div className="mt-1 flex flex-col items-start gap-1">
-                        <LocationDetails location={record.checkIn} />
-                        {record.checkOut && (
-                          <LocationDetails location={record.checkOut} />
-                        )}
+                      <div className="rounded-2xl bg-[#DFF1E8] p-3">
+                        <p className="text-[11px] text-[#6f6f68]">
+                          Working Hours
+                        </p>
+                        <p className={`mt-1 text-sm font-medium tabular-nums ${INK}`}>
+                          {formatMinutes(record.workedMinutes)}
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl bg-[#E6EDFB] p-3">
+                        <p className="text-[11px] text-[#6f6f68]">
+                          Locations
+                        </p>
+
+                        <div className="mt-1 flex flex-col items-start gap-1">
+                          <LocationDetails location={record.checkIn} />
+
+                          {record.checkOut && (
+                            <LocationDetails location={record.checkOut} />
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* Pagination */}
+          {!loading && records.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEEDE8] px-5 py-4 sm:px-6">
+              <p className="text-xs text-[#85857d]">
+                Showing page{" "}
+                <span className="font-medium text-[#1C1C1E]">
+                  {pagination.page || 1}
+                </span>{" "}
+                of{" "}
+                <span className="font-medium text-[#1C1C1E]">
+                  {pagination.totalPages || 1}
+                </span>
+              </p>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={pagination.page <= 1 || loading}
+                  onClick={() => fetchHistory(pagination.page - 1)}
+                  className="flex h-9 items-center gap-1.5 rounded-full border border-[#E9E7E0] px-4 text-xs font-medium text-[#55554f] transition-colors hover:bg-[#F3F2EE] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft size={14} />
+                  Previous
+                </button>
+
+                <button
+                  type="button"
+                  disabled={
+                    pagination.page >= pagination.totalPages || loading
+                  }
+                  onClick={() => fetchHistory(pagination.page + 1)}
+                  className="flex h-9 items-center gap-1.5 rounded-full bg-[#1C1C1E] px-4 text-xs font-medium text-white transition-colors hover:bg-[#3b3b3d] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                  <ChevronRight size={14} />
+                </button>
+              </div>
             </div>
-          </>
-        )}
-
-        {/* Pagination */}
-        {!loading && records.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-5 py-4">
-            <p className="text-xs text-gray-500">
-              Page {pagination.page} of {pagination.totalPages}
-            </p>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={pagination.page <= 1 || loading}
-                onClick={() => fetchHistory(pagination.page - 1)}
-                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40"
-              >
-                <ChevronLeft size={16} />
-                Previous
-              </button>
-
-              <button
-                type="button"
-                disabled={
-                  pagination.page >= pagination.totalPages || loading
-                }
-                onClick={() => fetchHistory(pagination.page + 1)}
-                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40"
-              >
-                Next
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </Card>
       </div>
     </div>
-  );
-}
-
-function CheckCircleIcon({ size = 19, className = "" }) {
-  return (
-    <span className={className}>
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-        <path d="m9 11 3 3L22 4" />
-      </svg>
-    </span>
   );
 }

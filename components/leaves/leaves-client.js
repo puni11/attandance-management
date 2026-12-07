@@ -23,16 +23,16 @@ import {
 /* ---------- style tokens (shared with the dashboard) ---------- */
 
 const card =
-  "rounded-[28px] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_rgba(16,24,40,0.06)]";
+  "rounded-[24px] border border-[#EEECE5] bg-white";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-transparent bg-slate-100 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-lime-400 focus:bg-white focus:ring-4 focus:ring-lime-200/60";
+  "h-12 w-full rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3.5 text-sm text-[#30302A] placeholder:text-[#A09E94] outline-none transition focus:border-[#B8B3A5] focus:bg-white focus:ring-2 focus:ring-[#E8E5DC]";
 
 const pillDark =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime-300/60 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-[#24241F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#44433B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9D5C9] disabled:opacity-60";
 
 const pillLight =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime-300/60 disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full border border-[#E8E5DC] bg-white px-4 py-2.5 text-sm font-medium text-[#44433B] transition hover:bg-[#F8F7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9D5C9] disabled:opacity-50";
 
 const initialForm = {
   startDate: "",
@@ -45,27 +45,27 @@ const initialForm = {
 const statusConfig = {
   pending: {
     label: "Pending",
-    className: "bg-amber-100 text-amber-800",
+    className: "bg-[#F8F0D9] text-[#92712C]",
     icon: Clock3,
   },
   processing: {
     label: "Processing",
-    className: "bg-sky-100 text-sky-800",
+    className: "bg-[#E8F1F5] text-[#4D7180]",
     icon: Loader2,
   },
   approved: {
     label: "Approved",
-    className: "bg-lime-200 text-lime-900",
+    className: "bg-[#EEF2DF] text-[#596B36]",
     icon: CheckCircle2,
   },
   rejected: {
     label: "Rejected",
-    className: "bg-red-100 text-red-700",
+    className: "bg-red-100 text-[#B85C53]",
     icon: XCircle,
   },
   cancelled: {
     label: "Cancelled",
-    className: "bg-slate-100 text-slate-600",
+    className: "bg-[#F0EFE9] text-[#66655D]",
     icon: X,
   },
 };
@@ -252,21 +252,21 @@ export default function LeavesClient() {
   ).length;
 
   return (
-    <div className="relative isolate min-h-screen overflow-hidden bg-[#EEF0F3] p-4 sm:p-6 lg:p-8">
+    <div className="relative isolate min-h-screen overflow-hidden bg-[#F3F2EE] p-4 sm:p-6 lg:p-8">
       {/* pastel glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -right-24 -top-32 h-[400px] w-[560px] rounded-full bg-gradient-to-br from-pink-200 via-amber-100 to-sky-200 opacity-70 blur-3xl" />
-        <div className="absolute -left-24 bottom-0 h-[300px] w-[420px] rounded-full bg-lime-100 opacity-70 blur-3xl" />
+        <div className="absolute -left-24 bottom-0 h-[300px] w-[420px] rounded-full bg-[#EEF2DF] opacity-70 blur-3xl" />
       </div>
 
       <div className="mx-auto max-w-[1500px] space-y-5">
         {/* Header */}
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
           <div>
-            <h1 className="text-2xl font-medium tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-3xl font-medium tracking-tight text-[#252521] sm:text-[40px]">
               Leave Management
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1.5 text-sm text-[#85847C]">
               Manage your time off, apply for leaves and track your requests.
             </p>
           </div>
@@ -281,7 +281,7 @@ export default function LeavesClient() {
         {error && !showForm && (
           <div
             role="alert"
-            className="flex items-center gap-3 rounded-2xl bg-red-50 p-4 text-sm text-red-700"
+            className="flex items-center gap-3 rounded-2xl bg-[#FBEFEC] p-4 text-sm text-[#B85C53]"
           >
             <AlertCircle size={18} />
             {error}
@@ -291,7 +291,7 @@ export default function LeavesClient() {
         {success && (
           <div
             role="status"
-            className="flex items-center gap-3 rounded-2xl bg-lime-100 p-4 text-sm text-lime-900"
+            className="flex items-center gap-3 rounded-2xl bg-[#EEF2DF] p-4 text-sm text-lime-900"
           >
             <CheckCircle2 size={18} />
             {success}
@@ -299,7 +299,7 @@ export default function LeavesClient() {
         )}
 
         {/* Summary */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             title="Total annual leaves"
             value={total}
@@ -313,6 +313,7 @@ export default function LeavesClient() {
             unit="days"
             subtitle="Approved leave days"
             icon={CalendarCheck}
+            tone="peach"
           />
           <SummaryCard
             title="Available balance"
@@ -328,6 +329,7 @@ export default function LeavesClient() {
             unit="requests"
             subtitle={`${approvedCount} approved applications`}
             icon={Clock3}
+            tone="lavender"
           />
         </div>
 
@@ -336,10 +338,10 @@ export default function LeavesClient() {
           <section className={`${card} p-6 xl:col-span-2`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-sm font-medium text-slate-900">
+                <h2 className="text-sm font-medium text-[#252521]">
                   Annual Leave Overview
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#85847C]">
                   Your leave consumption for the current year
                 </p>
               </div>
@@ -353,24 +355,24 @@ export default function LeavesClient() {
               <Ring value={usagePercentage} />
 
               <div className="flex-1">
-                <p className="text-5xl font-medium tabular-nums tracking-tight text-slate-900">
+                <p className="text-5xl font-medium tabular-nums tracking-tight text-[#252521]">
                   {available}
-                  <span className="ml-2 text-base font-normal text-slate-400">
+                  <span className="ml-2 text-base font-normal text-[#96948A]">
                     days left
                   </span>
                 </p>
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-[#85847C]">
                   Out of {total} allocated days
                 </p>
 
-                <div className="mt-6 h-3 overflow-hidden rounded-full bg-slate-100">
+                <div className="mt-6 h-3 overflow-hidden rounded-full bg-[#F0EFE9]">
                   <div
-                    className="h-full rounded-full bg-lime-400 transition-all"
+                    className="h-full rounded-full bg-[#B8C78D] transition-all"
                     style={{ width: `${usagePercentage}%` }}
                   />
                 </div>
 
-                <div className="mt-3 flex justify-between text-xs text-slate-500">
+                <div className="mt-3 flex justify-between text-xs text-[#85847C]">
                   <span>{used} days used</span>
                   <span>{available} days remaining</span>
                 </div>
@@ -379,7 +381,7 @@ export default function LeavesClient() {
           </section>
 
           {/* Promo card */}
-          <section className="relative overflow-hidden rounded-[28px] bg-slate-900 p-6 text-white shadow-[0_10px_30px_rgba(16,24,40,0.18)]">
+          <section className="relative overflow-hidden rounded-[24px] bg-[#292923] p-6 text-white">
             <svg
               aria-hidden="true"
               viewBox="0 0 300 200"
@@ -395,19 +397,19 @@ export default function LeavesClient() {
             </svg>
 
             <div className="relative flex h-full min-h-[240px] flex-col justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-slate-900">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#252521]">
                 <Plane size={21} />
               </div>
 
               <div>
                 <h3 className="text-xl font-medium">Plan your time off</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-300">
+                <p className="mt-2 text-sm leading-6 text-[#C6C3B9]">
                   Submit your leave request in advance and keep your manager informed.
                 </p>
 
                 <button
                   onClick={() => setShowForm(true)}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-lime-300 px-5 py-2.5 text-sm font-medium text-slate-900 transition hover:bg-lime-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime-300/60"
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#DCE8B9] px-5 py-2.5 text-sm font-medium text-[#252521] transition hover:bg-[#D0DFA4] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#DCE8B9]"
                 >
                   Apply now
                   <ArrowUpRight size={15} />
@@ -421,10 +423,10 @@ export default function LeavesClient() {
         <section className={`${card} overflow-hidden`}>
           <div className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-sm font-medium text-slate-900">
+              <h2 className="text-sm font-medium text-[#252521]">
                 Leave Applications
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#85847C]">
                 Your complete leave request history
               </p>
             </div>
@@ -436,19 +438,19 @@ export default function LeavesClient() {
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center gap-3 p-16 text-sm text-slate-500">
+            <div className="flex items-center justify-center gap-3 p-16 text-sm text-[#85847C]">
               <Loader2 size={20} className="animate-spin" />
               Loading applications...
             </div>
           ) : leaves.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-lime-200 text-slate-800">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-lime-200 text-[#393830]">
                 <CalendarRange size={24} />
               </div>
-              <h3 className="font-medium text-slate-900">
+              <h3 className="font-medium text-[#252521]">
                 No leave applications yet
               </h3>
-              <p className="mt-2 max-w-sm text-sm text-slate-500">
+              <p className="mt-2 max-w-sm text-sm text-[#85847C]">
                 Your leave requests will appear here once you submit an application.
               </p>
               <button onClick={() => setShowForm(true)} className={`${pillDark} mt-5`}>
@@ -460,7 +462,7 @@ export default function LeavesClient() {
             <>
               <div className="hidden overflow-x-auto px-5 lg:block">
                 <table className="w-full text-left">
-                  <thead className="text-xs text-slate-400">
+                  <thead className="text-xs text-[#96948A]">
                     <tr>
                       <th className="pb-3 pr-4 font-normal">Leave period</th>
                       <th className="pb-3 pr-4 font-normal">Leave type</th>
@@ -476,30 +478,30 @@ export default function LeavesClient() {
                     {leaves.map((leave) => (
                       <tr
                         key={leave._id}
-                        className="border-t border-slate-100 transition hover:bg-slate-50/70"
+                        className="border-t border-[#EEECE5] transition hover:bg-[#FAF9F6]"
                       >
                         <td className="py-4 pr-4">
-                          <p className="text-sm font-medium text-slate-900">
+                          <p className="text-sm font-medium text-[#252521]">
                             {formatDate(leave.startDate)}
                           </p>
                           {leave.startDate !== leave.endDate && (
-                            <p className="mt-1 text-xs text-slate-400">
+                            <p className="mt-1 text-xs text-[#96948A]">
                               to {formatDate(leave.endDate)}
                             </p>
                           )}
                         </td>
 
-                        <td className="py-4 pr-4 text-sm text-slate-600">
+                        <td className="py-4 pr-4 text-sm text-[#66655D]">
                           {leave.duration === "half_day"
                             ? `Half Day · ${leave.halfDayPeriod === "first_half" ? "First" : "Second"}`
                             : "Full Day"}
                         </td>
 
-                        <td className="py-4 pr-4 text-sm font-medium tabular-nums text-slate-900">
+                        <td className="py-4 pr-4 text-sm font-medium tabular-nums text-[#252521]">
                           {leave.days ?? "—"}
                         </td>
 
-                        <td className="max-w-[190px] py-4 pr-4 text-sm text-slate-500">
+                        <td className="max-w-[190px] py-4 pr-4 text-sm text-[#85847C]">
                           <p className="line-clamp-2">{leave.reason}</p>
                         </td>
 
@@ -507,7 +509,7 @@ export default function LeavesClient() {
                           <StatusBadge status={leave.status} />
                         </td>
 
-                        <td className="max-w-[180px] py-4 pr-4 text-sm text-slate-500">
+                        <td className="max-w-[180px] py-4 pr-4 text-sm text-[#85847C]">
                           {leave.managerRemarks || "—"}
                         </td>
 
@@ -516,12 +518,12 @@ export default function LeavesClient() {
                             <button
                               onClick={() => cancelLeave(leave._id)}
                               disabled={actionId === leave._id}
-                              className="rounded-full px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                              className="rounded-full px-3 py-1.5 text-xs font-medium text-[#B85C53] transition hover:bg-[#FBEFEC] disabled:opacity-50"
                             >
                               {actionId === leave._id ? "Cancelling..." : "Cancel"}
                             </button>
                           ) : (
-                            <span className="text-slate-300">—</span>
+                            <span className="text-[#C6C3B9]">—</span>
                           )}
                         </td>
                       </tr>
@@ -533,14 +535,14 @@ export default function LeavesClient() {
               {/* Mobile cards */}
               <div className="space-y-3 p-4 lg:hidden">
                 {leaves.map((leave) => (
-                  <div key={leave._id} className="rounded-2xl bg-slate-50 p-4">
+                  <div key={leave._id} className="rounded-2xl border border-[#EEECE5] bg-[#F8F7F2] p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-medium text-slate-900">
+                        <p className="text-sm font-medium text-[#252521]">
                           {formatDate(leave.startDate)}
                         </p>
                         {leave.startDate !== leave.endDate && (
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-[#85847C]">
                             to {formatDate(leave.endDate)}
                           </p>
                         )}
@@ -551,27 +553,27 @@ export default function LeavesClient() {
 
                     <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <p className="text-xs text-slate-400">Duration</p>
-                        <p className="mt-1 font-medium text-slate-700">
+                        <p className="text-xs text-[#96948A]">Duration</p>
+                        <p className="mt-1 font-medium text-[#55544C]">
                           {leave.duration === "half_day" ? "Half Day" : "Full Day"}
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-xs text-slate-400">Leave days</p>
-                        <p className="mt-1 font-medium text-slate-700">
+                        <p className="text-xs text-[#96948A]">Leave days</p>
+                        <p className="mt-1 font-medium text-[#55544C]">
                           {leave.days ?? "—"}
                         </p>
                       </div>
                     </div>
 
-                    <p className="mt-3 text-sm text-slate-500">{leave.reason}</p>
+                    <p className="mt-3 text-sm text-[#85847C]">{leave.reason}</p>
 
                     {leave.status === "pending" && (
                       <button
                         onClick={() => cancelLeave(leave._id)}
                         disabled={actionId === leave._id}
-                        className="mt-4 rounded-full bg-white px-4 py-2 text-xs font-medium text-red-600 shadow-sm"
+                        className="mt-4 rounded-full bg-white px-4 py-2 text-xs font-medium text-[#B85C53] shadow-sm"
                       >
                         {actionId === leave._id ? "Cancelling..." : "Cancel request"}
                       </button>
@@ -596,14 +598,14 @@ export default function LeavesClient() {
             role="dialog"
             aria-modal="true"
             aria-label="Apply for leave"
-            className="my-auto w-full max-w-xl overflow-hidden rounded-[28px] bg-white shadow-[0_30px_80px_rgba(16,24,40,0.3)]"
+            className="my-auto w-full max-w-xl overflow-hidden rounded-[24px] border border-[#EEECE5] bg-white shadow-[0_30px_80px_rgba(16,24,40,0.3)]"
           >
             <div className="flex items-center justify-between px-6 py-5">
               <div>
-                <h2 className="text-lg font-medium text-slate-900">
+                <h2 className="text-lg font-medium text-[#252521]">
                   Apply for leave
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#85847C]">
                   Fill in the details below to submit your request.
                 </p>
               </div>
@@ -611,7 +613,7 @@ export default function LeavesClient() {
               <button
                 onClick={closeForm}
                 aria-label="Close"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F0EFE9] text-[#66655D] transition hover:bg-slate-200"
               >
                 <X size={17} />
               </button>
@@ -621,7 +623,7 @@ export default function LeavesClient() {
               {error && (
                 <div
                   role="alert"
-                  className="rounded-2xl bg-red-50 p-3 text-sm text-red-700"
+                  className="rounded-2xl bg-[#FBEFEC] p-3 text-sm text-[#B85C53]"
                 >
                   {error}
                 </div>
@@ -629,7 +631,7 @@ export default function LeavesClient() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-sm text-slate-600">
+                  <label className="mb-1.5 block text-sm text-[#66655D]">
                     Start date
                   </label>
                   <input
@@ -653,7 +655,7 @@ export default function LeavesClient() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm text-slate-600">
+                  <label className="mb-1.5 block text-sm text-[#66655D]">
                     End date
                   </label>
                   <input
@@ -668,11 +670,11 @@ export default function LeavesClient() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm text-slate-600">
+                <label className="mb-1.5 block text-sm text-[#66655D]">
                   Leave duration
                 </label>
 
-                <div className="grid grid-cols-2 gap-2 rounded-full bg-slate-100 p-1">
+                <div className="grid grid-cols-2 gap-2 rounded-full bg-[#F0EFE9] p-1">
                   <button
                     type="button"
                     onClick={() =>
@@ -686,7 +688,7 @@ export default function LeavesClient() {
                     className={`rounded-full py-2.5 text-sm font-medium transition ${
                       form.duration === "full_day"
                         ? "bg-slate-900 text-white shadow"
-                        : "text-slate-600 hover:text-slate-900"
+                        : "text-[#66655D] hover:text-[#252521]"
                     }`}
                   >
                     Full day
@@ -705,7 +707,7 @@ export default function LeavesClient() {
                     className={`rounded-full py-2.5 text-sm font-medium transition ${
                       form.duration === "half_day"
                         ? "bg-slate-900 text-white shadow"
-                        : "text-slate-600 hover:text-slate-900"
+                        : "text-[#66655D] hover:text-[#252521]"
                     }`}
                   >
                     Half day
@@ -715,7 +717,7 @@ export default function LeavesClient() {
 
               {form.duration === "half_day" && (
                 <div>
-                  <label className="mb-1.5 block text-sm text-slate-600">
+                  <label className="mb-1.5 block text-sm text-[#66655D]">
                     Half-day period
                   </label>
                   <select
@@ -732,7 +734,7 @@ export default function LeavesClient() {
               )}
 
               <div>
-                <label className="mb-1.5 block text-sm text-slate-600">
+                <label className="mb-1.5 block text-sm text-[#66655D]">
                   Reason for leave
                 </label>
                 <textarea
@@ -743,11 +745,11 @@ export default function LeavesClient() {
                   value={form.reason}
                   onChange={(e) => updateForm("reason", e.target.value)}
                   placeholder="Write your reason for leave..."
-                  className="w-full resize-none rounded-xl border border-transparent bg-slate-100 px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-lime-400 focus:bg-white focus:ring-4 focus:ring-lime-200/60"
+                  className="w-full resize-none rounded-xl border border-transparent bg-[#F0EFE9] px-3.5 py-3 text-sm text-[#252521] placeholder:text-[#96948A] outline-none transition focus:border-[#B8C78D] focus:bg-white focus:ring-4 focus:ring-[#E6EDCF]"
                 />
               </div>
 
-              <div className="flex items-center gap-2 rounded-2xl bg-[#D3EBDD] p-3.5 text-xs text-slate-800">
+              <div className="flex items-center gap-2 rounded-2xl bg-[#E5F1E9] p-3.5 text-xs text-[#393830]">
                 <FileText size={16} />
                 Available balance: {available} days
               </div>
@@ -756,7 +758,7 @@ export default function LeavesClient() {
                 <button
                   type="button"
                   onClick={closeForm}
-                  className="rounded-full bg-slate-100 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+                  className="rounded-full bg-[#F0EFE9] px-5 py-2.5 text-sm font-medium text-[#55544C] transition hover:bg-slate-200"
                 >
                   Cancel
                 </button>
@@ -798,7 +800,7 @@ function Ring({ value }) {
           cy="70"
           r={r}
           fill="none"
-          stroke="#a3e635"
+          stroke="#B8C78D"
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={c}
@@ -806,10 +808,10 @@ function Ring({ value }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-medium tabular-nums tracking-tight text-slate-900">
+        <span className="text-3xl font-medium tabular-nums tracking-tight text-[#252521]">
           {Math.round(value)}%
         </span>
-        <span className="mt-0.5 text-xs text-slate-500">Used</span>
+        <span className="mt-0.5 text-xs text-[#85847C]">Used</span>
       </div>
     </div>
   );
@@ -818,22 +820,28 @@ function Ring({ value }) {
 function SummaryCard({ title, value, unit, subtitle, icon: Icon, tone = "white" }) {
   return (
     <div
-      className={`rounded-[28px] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_rgba(16,24,40,0.06)] ${
-        tone === "mint" ? "bg-[#D3EBDD]" : "bg-white"
+      className={`rounded-[22px] border p-5 ${
+        tone === "mint"
+          ? "border-[#DCEBE1] bg-[#E8F2EB]"
+          : tone === "lavender"
+            ? "border-[#E8E0F1] bg-[#F0EAF7]"
+            : tone === "peach"
+              ? "border-[#F0E1D5] bg-[#F8EDE3]"
+              : "border-[#E4EBD4] bg-[#EEF3DF]"
       }`}
     >
       <div className="flex items-start justify-between">
-        <p className="text-sm text-slate-600">{title}</p>
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-lime-300 text-slate-900">
+        <p className="text-sm text-[#66655D]">{title}</p>
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-[#55544C]">
           <Icon size={17} />
         </div>
       </div>
 
-      <p className="mt-4 text-4xl font-medium tabular-nums tracking-tight text-slate-900">
+      <p className="mt-4 text-4xl font-medium tabular-nums tracking-tight text-[#252521]">
         {value}
-        <span className="ml-1.5 text-sm font-normal text-slate-500">{unit}</span>
+        <span className="ml-1.5 text-sm font-normal text-[#85847C]">{unit}</span>
       </p>
-      <p className="mt-1.5 text-xs text-slate-500">{subtitle}</p>
+      <p className="mt-1.5 text-xs text-[#85847C]">{subtitle}</p>
     </div>
   );
 }

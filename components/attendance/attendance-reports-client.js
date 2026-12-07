@@ -73,9 +73,9 @@ const STATUS_STYLES = {
   absent: "bg-rose-50 text-rose-700 ring-rose-600/20",
   on_leave: "bg-sky-50 text-sky-700 ring-sky-600/20",
   holiday: "bg-violet-50 text-violet-700 ring-violet-600/20",
-  weekly_off: "bg-slate-100 text-slate-600 ring-slate-500/20",
-  not_marked: "bg-slate-50 text-slate-500 ring-slate-400/20",
-  non_working: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  weekly_off: "bg-[#EFEEE8] text-[#66655D] ring-slate-500/20",
+  not_marked: "bg-[#F8F7F2] text-[#85847C] ring-slate-400/20",
+  non_working: "bg-[#EFEEE8] text-[#66655D] ring-slate-500/20",
   incomplete: "bg-yellow-50 text-yellow-800 ring-yellow-600/20",
 };
 
@@ -88,9 +88,9 @@ const STATUS_DOT = {
   absent: "bg-rose-500",
   on_leave: "bg-sky-500",
   holiday: "bg-violet-400",
-  weekly_off: "bg-slate-200",
+  weekly_off: "bg-[#E5E3DA]",
   not_marked: "bg-slate-300",
-  non_working: "bg-slate-200",
+  non_working: "bg-[#E5E3DA]",
   incomplete: "bg-yellow-400",
 };
 
@@ -337,7 +337,7 @@ function useDebounced(value, delay = 400) {
 function StatusBadge({ status, label }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${
+      className={`inline-flex items-center whitespace-nowrap rounded-[10px] px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${
         STATUS_STYLES[status] || STATUS_STYLES.non_working
       }`}
     >
@@ -346,34 +346,28 @@ function StatusBadge({ status, label }) {
   );
 }
 
-function SummaryCard({ title, value, description, icon: Icon, tone, comparison, inverse }) {
+function SummaryCard({ title, value, description, icon: Icon, tone, cardTone, comparison, inverse }) {
   const change = comparison == null ? null : Number(comparison);
-  // For metrics like "Late" or "Not marked", an increase is bad news
   const good = change === null || change === 0 ? null : inverse ? change < 0 : change > 0;
 
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
-      <div className={`rounded-lg p-2 ${tone}`}>
-        <Icon size={18} />
+    <div className={`relative min-h-[126px] rounded-[22px] border border-transparent p-5 shadow-none ${cardTone || "bg-white"}`}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[13px] font-medium text-[#66655D]">{title}</p>
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/45 text-[#68685F]">
+          <Icon size={17} strokeWidth={1.7} />
+        </span>
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-slate-500">{title}</p>
-        <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-          <p className="text-xl font-semibold tabular-nums text-slate-900">{value ?? 0}</p>
-          {change !== null && change !== 0 && (
-            <span
-              className={`text-xs font-medium tabular-nums ${
-                good ? "text-emerald-600" : "text-rose-600"
-              }`}
-            >
-              {change > 0 ? "+" : "−"}
-              {Math.abs(Number.isInteger(change) ? change : Number(change.toFixed(1)))} vs prev.
-            </span>
-          )}
-          {change === 0 && <span className="text-xs text-slate-400">No change</span>}
-        </div>
-        <p className="mt-0.5 truncate text-xs text-slate-400">{description}</p>
+      <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+        <p className="text-[29px] font-normal leading-tight tabular-nums tracking-tight text-[#252521]">{value ?? 0}</p>
+        {change !== null && change !== 0 && (
+          <span className={`text-xs font-medium tabular-nums ${good ? "text-emerald-700" : "text-rose-700"}`}>
+            {change > 0 ? "+" : "−"}{Math.abs(Number.isInteger(change) ? change : Number(change.toFixed(1)))} vs prev.
+          </span>
+        )}
+        {change === 0 && <span className="text-xs text-[#85847C]">No change</span>}
       </div>
+      <p className="mt-1 text-xs text-[#77766E]">{description}</p>
     </div>
   );
 }
@@ -401,8 +395,8 @@ function SortHeader({ label, field, sort, onSort, align = "left" }) {
       <button
         type="button"
         onClick={() => onSort(field)}
-        className={`inline-flex items-center gap-1.5 rounded hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-400 ${
-          active ? "text-slate-900" : ""
+        className={`inline-flex items-center gap-1.5 rounded hover:text-[#252521] focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-400 ${
+          active ? "text-[#252521]" : ""
         } ${align === "right" ? "flex-row-reverse" : ""}`}
       >
         {label}
@@ -414,7 +408,7 @@ function SortHeader({ label, field, sort, onSort, align = "left" }) {
 
 function DayStrip({ employee }) {
   const days = employee.days || [];
-  if (!days.length) return <span className="text-slate-300">—</span>;
+  if (!days.length) return <span className="text-[#C7C4B8]">—</span>;
   if (days.length === 1) {
     return <StatusBadge status={getStatus(employee, days[0])} />;
   }
@@ -649,16 +643,16 @@ export default function AttendanceReportsClient({ initialDate, role }) {
   /* ----- summary cards ----- */
 
   const summary = [
-    { title: "Present", value: counts.present, description: "On-time attendance", icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600", comparison: difference(counts.present, previousCounts.present) },
-    { title: "Late", value: counts.late, description: "Checked in after office start", icon: Clock3, tone: "bg-amber-50 text-amber-600", inverse: true, comparison: difference(counts.late, previousCounts.late) },
-    { title: "Absent", value: counts.absent, description: "Working day with no attendance", icon: UserX, tone: "bg-rose-50 text-rose-600", inverse: true, comparison: difference(counts.absent, previousCounts.absent) },
-    { title: "On leave", value: counts.onLeave, description: "Approved full-day leave", icon: CalendarOff, tone: "bg-sky-50 text-sky-600", comparison: difference(counts.onLeave, previousCounts.onLeave) },
-    { title: "Not checked out", value: counts.incomplete, description: "Includes people still working today", icon: LogOut, tone: "bg-yellow-50 text-yellow-700", inverse: true, comparison: difference(counts.incomplete, previousCounts.incomplete) },
-    { title: "Half day", value: counts.halfDay, description: "All half-day records", icon: AlertTriangle, tone: "bg-orange-50 text-orange-600", inverse: true, comparison: difference(counts.halfDay, previousCounts.halfDay) },
-    { title: "Early checkout", value: counts.halfDayDueToEarlyCheckout, description: "Worked under 390 minutes", icon: LogOut, tone: "bg-orange-50 text-orange-600", inverse: true, comparison: difference(counts.halfDayDueToEarlyCheckout, previousCounts.halfDayDueToEarlyCheckout) },
-    { title: "Late-arrival half day", value: counts.halfDayDueToLateArrival, description: "Marked at check-in", icon: Clock3, tone: "bg-orange-50 text-orange-600", inverse: true, comparison: difference(counts.halfDayDueToLateArrival, previousCounts.halfDayDueToLateArrival) },
-    { title: "Approved half-day leave", value: counts.approvedHalfDayLeave, description: "Planned, not deducted automatically", icon: CalendarClock, tone: "bg-teal-50 text-teal-600", comparison: difference(counts.approvedHalfDayLeave, previousCounts.approvedHalfDayLeave) },
-    { title: "Leave deducted", value: `${Number(counts.automaticHalfDayLeaveDeducted || 0).toFixed(1)} days`, description: "From automatic half days", icon: Wallet, tone: "bg-rose-50 text-rose-600", inverse: true, comparison: difference(counts.automaticHalfDayLeaveDeducted, previousCounts.automaticHalfDayLeaveDeducted) },
+    { title: "Present", value: counts.present, description: "On-time attendance", icon: CheckCircle2, tone: "bg-emerald-100 text-emerald-700", cardTone: "bg-[#E8F1D9]", comparison: difference(counts.present, previousCounts.present) },
+    { title: "Late", value: counts.late, description: "Checked in after office start", icon: Clock3, tone: "bg-amber-100 text-amber-700", cardTone: "bg-[#FBE9D9]", inverse: true, comparison: difference(counts.late, previousCounts.late) },
+    { title: "Absent", value: counts.absent, description: "Working day with no attendance", icon: UserX, tone: "bg-rose-100 text-rose-700", cardTone: "bg-[#F5E2E1]", inverse: true, comparison: difference(counts.absent, previousCounts.absent) },
+    { title: "On leave", value: counts.onLeave, description: "Approved full-day leave", icon: CalendarOff, tone: "bg-sky-100 text-sky-700", cardTone: "bg-[#E1F1E9]", comparison: difference(counts.onLeave, previousCounts.onLeave) },
+    { title: "Not checked out", value: counts.incomplete, description: "Includes people still working today", icon: LogOut, tone: "bg-yellow-100 text-yellow-800", cardTone: "bg-[#F2EBD7]", inverse: true, comparison: difference(counts.incomplete, previousCounts.incomplete) },
+    { title: "Half day", value: counts.halfDay, description: "All half-day records", icon: AlertTriangle, tone: "bg-orange-100 text-orange-700", cardTone: "bg-[#F9E7DA]", inverse: true, comparison: difference(counts.halfDay, previousCounts.halfDay) },
+    { title: "Early checkout", value: counts.halfDayDueToEarlyCheckout, description: "Worked under 390 minutes", icon: LogOut, tone: "bg-orange-100 text-orange-700", cardTone: "bg-[#F9E7DA]", inverse: true, comparison: difference(counts.halfDayDueToEarlyCheckout, previousCounts.halfDayDueToEarlyCheckout) },
+    { title: "Late-arrival half day", value: counts.halfDayDueToLateArrival, description: "Marked at check-in", icon: Clock3, tone: "bg-orange-100 text-orange-700", cardTone: "bg-[#F9E7DA]", inverse: true, comparison: difference(counts.halfDayDueToLateArrival, previousCounts.halfDayDueToLateArrival) },
+    { title: "Approved half-day leave", value: counts.approvedHalfDayLeave, description: "Planned, not deducted automatically", icon: CalendarClock, tone: "bg-teal-100 text-teal-700", cardTone: "bg-[#DFF0E9]", comparison: difference(counts.approvedHalfDayLeave, previousCounts.approvedHalfDayLeave) },
+    { title: "Leave deducted", value: `${Number(counts.automaticHalfDayLeaveDeducted || 0).toFixed(1)} days`, description: "From automatic half days", icon: Wallet, tone: "bg-rose-100 text-rose-700", cardTone: "bg-[#F5E2E1]", inverse: true, comparison: difference(counts.automaticHalfDayLeaveDeducted, previousCounts.automaticHalfDayLeaveDeducted) },
   ];
 
   const periodLabel = PERIODS.find((p) => p.value === periodType)?.label || "";
@@ -712,19 +706,19 @@ export default function AttendanceReportsClient({ initialDate, role }) {
   }
 
   const inputClass =
-    "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200";
+    "w-full rounded-[13px] border border-[#E8E5DC] bg-[#FAF9F6] px-3 py-2 text-sm text-[#30302A] outline-none transition focus:border-[#B9B5A8] focus:ring-2 focus:ring-[#E8E5DC]";
 
   /* ----- render ----- */
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto space-y-5 bg-[#F4F3EF] p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-[34px] font-normal leading-tight tracking-[-0.04em] text-[#252521] sm:text-[42px]">
             Attendance reports
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-[#85847C]">
             Review who attended, who was late and how leave balances changed.
           </p>
         </div>
@@ -734,7 +728,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
             type="button"
             onClick={loadReport}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full border border-[#252521] bg-[#252521] px-5 py-3 text-sm font-semibold text-white shadow-none transition hover:bg-[#41413B] disabled:opacity-50"
           >
             <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
             Refresh
@@ -744,7 +738,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
             type="button"
             onClick={() => downloadCsv(visibleEmployees, range.start, range.end)}
             disabled={!visibleEmployees.length || loading}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-[#252521] px-5 py-3 text-sm font-semibold text-white shadow-none transition hover:bg-[#41413B] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download size={15} />
             Export CSV
@@ -753,13 +747,13 @@ export default function AttendanceReportsClient({ initialDate, role }) {
       </div>
 
       {/* Period + filters toolbar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="rounded-[26px] border border-white bg-white p-5 shadow-[0_2px_12px_rgba(37,37,33,0.025)] sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <div
               role="tablist"
               aria-label="Report period"
-              className="inline-flex rounded-lg bg-slate-100 p-1"
+              className="inline-flex rounded-[14px] bg-[#EFEEE8] p-1"
             >
               {PERIODS.map((item) => (
                 <button
@@ -768,10 +762,10 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                   role="tab"
                   aria-selected={periodType === item.value}
                   onClick={() => setPeriod(item.value)}
-                  className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition ${
+                  className={`rounded-[10px] px-3.5 py-1.5 text-sm font-medium transition ${
                     periodType === item.value
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-[#FFFEFA] text-[#252521] shadow-[0_2px_10px_rgba(45,42,32,0.05)]"
+                      : "text-[#85847C] hover:text-[#30302A]"
                   }`}
                 >
                   {item.label}
@@ -784,7 +778,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                 <button
                   type="button"
                   onClick={() => setSelectedDate((d) => shiftDate(periodType, d, -1))}
-                  className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+                  className="rounded-[14px] border border-[#E8E5DC] p-2 text-[#66655D] hover:bg-[#F8F7F2]"
                   aria-label={`Previous ${periodLabel.toLowerCase()} period`}
                 >
                   <ChevronLeft size={16} />
@@ -792,7 +786,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                 <button
                   type="button"
                   onClick={() => setSelectedDate((d) => shiftDate(periodType, d, 1))}
-                  className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+                  className="rounded-[14px] border border-[#E8E5DC] p-2 text-[#66655D] hover:bg-[#F8F7F2]"
                   aria-label={`Next ${periodLabel.toLowerCase()} period`}
                 >
                   <ChevronRight size={16} />
@@ -800,7 +794,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                 <button
                   type="button"
                   onClick={goToToday}
-                  className="ml-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                  className="ml-1 rounded-[14px] border border-[#E8E5DC] px-3 py-2 text-sm font-medium text-[#66655D] hover:bg-[#F8F7F2]"
                 >
                   Today
                 </button>
@@ -818,7 +812,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                     onChange={(event) => setCustomStart(event.target.value)}
                     className={`${inputClass} !w-auto`}
                   />
-                  <span className="text-sm text-slate-400">to</span>
+                  <span className="text-sm text-[#A5A398]">to</span>
                   <input
                     type="date"
                     aria-label="End date"
@@ -844,36 +838,36 @@ export default function AttendanceReportsClient({ initialDate, role }) {
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[#45443D]">
             <input
               type="checkbox"
               checked={compareEnabled}
               onChange={(event) => setCompareEnabled(event.target.checked)}
-              className="h-4 w-4 accent-slate-900"
+              className="h-4 w-4 accent-[#45443D]"
             />
             Compare with previous period
           </label>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
-          <CalendarRange size={15} className="text-slate-400" />
-          <span className="font-medium text-slate-800">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#85847C]">
+          <CalendarRange size={15} className="text-[#A5A398]" />
+          <span className="font-medium text-[#30302A]">
             {range.start === range.end
               ? formatDate(range.start, true)
               : `${formatDate(range.start)} – ${formatDate(range.end)}`}
           </span>
           {compareEnabled && (
-            <span className="text-slate-400">
+            <span className="text-[#A5A398]">
               vs {formatDate(previousRange.start)} – {formatDate(previousRange.end)}
             </span>
           )}
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row">
+        <div className="mt-4 flex flex-col gap-3 border-t border-[#EEECE5] pt-4 sm:flex-row">
           <div className="relative flex-1">
             <Search
               size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A5A398]"
             />
             <input
               type="text"
@@ -888,7 +882,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#A5A398] hover:text-[#45443D]"
               >
                 <X size={14} />
               </button>
@@ -916,7 +910,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="flex items-start gap-3 rounded-[22px] border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
         >
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span className="flex-1">{error}</span>
@@ -927,14 +921,14 @@ export default function AttendanceReportsClient({ initialDate, role }) {
       )}
 
       {/* Overview: attendance rate + distribution */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-[22px] border border-[#E8E5DC] bg-[#FFFEFA] p-5">
         <div className="flex flex-col gap-5 md:flex-row md:items-center">
           <div className="shrink-0 md:w-44">
-            <p className="text-sm font-medium text-slate-500">{periodLabel} attendance rate</p>
-            <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight text-slate-900">
+            <p className="text-sm font-medium text-[#85847C]">{periodLabel} attendance rate</p>
+            <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight text-[#252521]">
               {attendanceRate === null ? "—" : `${attendanceRate}%`}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[#A5A398]">
               {expectedDays
                 ? `${attendedDays} of ${expectedDays} expected days attended`
                 : "No completed working days in this range"}
@@ -943,7 +937,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
 
           <div className="flex-1">
             <div
-              className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100"
+              className="flex h-3 w-full overflow-hidden rounded-full bg-[#EFEEE8]"
               role="img"
               aria-label="Distribution of attendance statuses"
             >
@@ -967,11 +961,11 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                   key={status}
                   type="button"
                   onClick={() => setActiveFilter(status)}
-                  className="inline-flex items-center gap-2 text-xs text-slate-600 hover:text-slate-900"
+                  className="inline-flex items-center gap-2 text-xs text-[#66655D] hover:text-[#252521]"
                 >
                   <span className={`h-2.5 w-2.5 rounded-sm ${STATUS_DOT[status]}`} />
                   {STATUS_LABELS[status]}
-                  <span className="font-semibold tabular-nums text-slate-800">
+                  <span className="font-semibold tabular-nums text-[#30302A]">
                     {dayTotals[status] || 0}
                   </span>
                 </button>
@@ -982,7 +976,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {summary.map((item) => (
           <SummaryCard
             key={item.title}
@@ -993,12 +987,12 @@ export default function AttendanceReportsClient({ initialDate, role }) {
       </div>
 
       {/* Employee table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="border-b border-slate-100 px-4 py-4">
+      <div className="overflow-hidden rounded-[26px] border border-white bg-white shadow-[0_2px_12px_rgba(37,37,33,0.025)]">
+        <div className="border-b border-[#EEECE5] px-5 py-5 sm:px-6">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <h2 className="font-semibold text-slate-900">Employee attendance</h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <h2 className="font-semibold text-[#252521]">Employee attendance</h2>
+              <p className="mt-0.5 text-xs text-[#85847C]">
                 {visibleEmployees.length} of {employees.length} employees
                 {activeFilter !== "all" && ` · showing “${STATUS_LABELS[activeFilter]}”`}
               </p>
@@ -1009,7 +1003,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                  className="rounded-[14px] px-3 py-1.5 text-sm font-medium text-[#66655D] hover:bg-[#EFEEE8]"
                 >
                   Clear filters
                 </button>
@@ -1018,7 +1012,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                 type="button"
                 onClick={toggleAll}
                 disabled={!visibleEmployees.length}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-[14px] border border-[#E8E5DC] px-3 py-1.5 text-sm font-medium text-[#66655D] hover:bg-[#F8F7F2] disabled:opacity-50"
               >
                 {allExpanded ? <ChevronsDownUp size={15} /> : <ChevronsUpDown size={15} />}
                 {allExpanded ? "Collapse all" : "Expand all"}
@@ -1037,16 +1031,16 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                   type="button"
                   onClick={() => setActiveFilter(filter.value)}
                   aria-pressed={selected}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-[14px] px-3 py-1.5 text-sm font-medium transition ${
                     selected
-                      ? "bg-slate-900 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-[#30302A] text-white"
+                      : "bg-[#EFEEE8] text-[#66655D] hover:bg-[#E5E3DA]"
                   }`}
                 >
                   {filter.label}
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[11px] tabular-nums ${
-                      selected ? "bg-white/15 text-white" : "bg-white text-slate-500"
+                      selected ? "bg-[#FFFEFA]/15 text-white" : "bg-[#FFFEFA] text-[#85847C]"
                     }`}
                   >
                     {count}
@@ -1060,20 +1054,20 @@ export default function AttendanceReportsClient({ initialDate, role }) {
         {loading && !report ? (
           <div className="space-y-3 p-4" aria-busy="true">
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="h-12 animate-pulse rounded-lg bg-slate-100" />
+              <div key={index} className="h-12 animate-pulse rounded-[14px] bg-[#EFEEE8]" />
             ))}
           </div>
         ) : visibleEmployees.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <p className="text-sm font-medium text-slate-700">No employees match these filters</p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="text-sm font-medium text-[#45443D]">No employees match these filters</p>
+            <p className="mt-2 text-sm text-[#85847C]">
               Try a different period, status or search term.
             </p>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                className="mt-4 rounded-[14px] bg-[#30302A] px-4 py-2 text-sm font-medium text-white hover:bg-[#45443D]"
               >
                 Clear filters
               </button>
@@ -1082,7 +1076,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
         ) : (
           <div className={`max-h-[75vh] overflow-auto transition-opacity ${loading ? "opacity-60" : ""}`}>
             <table className="w-full min-w-[1150px] text-left text-sm">
-              <thead className="sticky top-0 z-10 bg-slate-50 text-xs text-slate-500 shadow-[0_1px_0_0_rgb(226,232,240)]">
+              <thead className="sticky top-0 z-10 bg-[#F7F6F2] text-[10px] uppercase tracking-[0.06em] text-[#85847C] shadow-[0_1px_0_0_#EEECE5]">
                 <tr>
                   <th className="w-10 px-4 py-3" />
                   <SortHeader label="Employee" field="name" sort={sort} onSort={handleSort} />
@@ -1098,7 +1092,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#EEECE5]">
                 {visibleEmployees.map((employee) => {
                   const c = employee.counts || {};
                   const prev = previousByEmployee.get(employee.employeeId) || {};
@@ -1116,8 +1110,8 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                     <Fragment key={employee.employeeId}>
                       <tr
                         onClick={() => toggleEmployee(employee.employeeId)}
-                        className={`cursor-pointer transition hover:bg-slate-50 ${
-                          expanded ? "bg-slate-50" : ""
+                        className={`cursor-pointer transition hover:bg-[#F8F7F2] ${
+                          expanded ? "bg-[#F8F7F2]" : ""
                         }`}
                       >
                         <td className="px-4 py-3">
@@ -1129,7 +1123,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                             }}
                             aria-expanded={expanded}
                             aria-label={`${expanded ? "Collapse" : "Expand"} ${employee.employeeName}`}
-                            className="rounded-md p-1 text-slate-500 hover:bg-slate-200"
+                            className="rounded-[10px] p-1 text-[#85847C] hover:bg-[#E5E3DA]"
                           >
                             {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                           </button>
@@ -1137,21 +1131,21 @@ export default function AttendanceReportsClient({ initialDate, role }) {
 
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-600">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E5E3DA] text-xs font-semibold text-[#66655D]">
                               {initials(employee.employeeName)}
                             </span>
                             <div className="min-w-0">
-                              <p className="truncate font-medium text-slate-900">
+                              <p className="truncate font-medium text-[#252521]">
                                 {employee.employeeName}
                               </p>
-                              <p className="truncate text-xs text-slate-500">
+                              <p className="truncate text-xs text-[#85847C]">
                                 {employee.employeeCode || employee.email}
                               </p>
                             </div>
                           </div>
                         </td>
 
-                        <td className="px-4 py-3 text-slate-600">
+                        <td className="px-4 py-3 text-[#66655D]">
                           {employee.departmentName || "—"}
                         </td>
 
@@ -1163,21 +1157,21 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                           {c.present || 0}
                           {compareEnabled && <Delta value={difference(c.present, prev.present)} />}
                         </td>
-                        <td className={`px-4 py-3 tabular-nums ${c.late ? "font-medium text-amber-700" : "text-slate-400"}`}>
+                        <td className={`px-4 py-3 tabular-nums ${c.late ? "font-medium text-amber-700" : "text-[#A5A398]"}`}>
                           {c.late || 0}
                           {compareEnabled && <Delta value={difference(c.late, prev.late)} inverse />}
                         </td>
-                        <td className={`px-4 py-3 tabular-nums ${c.halfDay ? "font-medium text-orange-700" : "text-slate-400"}`}>
+                        <td className={`px-4 py-3 tabular-nums ${c.halfDay ? "font-medium text-orange-700" : "text-[#A5A398]"}`}>
                           {c.halfDay || 0}
                         </td>
-                        <td className={`px-4 py-3 tabular-nums ${c.absent ? "font-medium text-rose-700" : "text-slate-400"}`}>
+                        <td className={`px-4 py-3 tabular-nums ${c.absent ? "font-medium text-rose-700" : "text-[#A5A398]"}`}>
                           {c.absent || 0}
                           {compareEnabled && <Delta value={difference(c.absent, prev.absent)} inverse />}
                         </td>
-                        <td className={`px-4 py-3 tabular-nums ${c.onLeave ? "font-medium text-sky-700" : "text-slate-400"}`}>
+                        <td className={`px-4 py-3 tabular-nums ${c.onLeave ? "font-medium text-sky-700" : "text-[#A5A398]"}`}>
                           {c.onLeave || 0}
                         </td>
-                        <td className={`px-4 py-3 tabular-nums ${Number(c.automaticHalfDayLeaveDeducted) > 0 ? "font-medium text-rose-600" : "text-slate-400"}`}>
+                        <td className={`px-4 py-3 tabular-nums ${Number(c.automaticHalfDayLeaveDeducted) > 0 ? "font-medium text-rose-600" : "text-[#A5A398]"}`}>
                           {Number(c.automaticHalfDayLeaveDeducted || 0).toFixed(1)} d
                         </td>
 
@@ -1186,12 +1180,12 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                             <div>
                               <p
                                 className={`font-medium tabular-nums ${
-                                  Number(balance.balance) < 0 ? "text-rose-600" : "text-slate-800"
+                                  Number(balance.balance) < 0 ? "text-rose-600" : "text-[#30302A]"
                                 }`}
                               >
                                 {Number(balance.balance).toFixed(1)} days left
                               </p>
-                              <div className="mt-1 h-1 w-24 overflow-hidden rounded-full bg-slate-100">
+                              <div className="mt-1 h-1 w-24 overflow-hidden rounded-full bg-[#EFEEE8]">
                                 <div
                                   className={`h-full ${
                                     Number(balance.balance) < 0 ? "bg-rose-500" : "bg-slate-400"
@@ -1205,7 +1199,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                                   }}
                                 />
                               </div>
-                              <p className="mt-0.5 text-xs tabular-nums text-slate-400">
+                              <p className="mt-0.5 text-xs tabular-nums text-[#A5A398]">
                                 {Number(balance.used).toFixed(1)} of {Number(balance.total).toFixed(1)} used
                               </p>
                             </div>
@@ -1217,10 +1211,10 @@ export default function AttendanceReportsClient({ initialDate, role }) {
 
                       {expanded && (
                         <tr>
-                          <td colSpan={11} className="bg-slate-50 px-5 pb-5 pt-1">
-                            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                          <td colSpan={11} className="bg-[#F8F7F2] px-5 pb-5 pt-1">
+                            <div className="overflow-x-auto rounded-[13px] border border-[#E8E5DC] bg-[#FAF9F6]">
                               <table className="w-full min-w-[1050px] text-left text-sm">
-                                <thead className="bg-slate-100 text-xs text-slate-500">
+                                <thead className="bg-[#EFEEE8] text-xs text-[#85847C]">
                                   <tr>
                                     <th className="px-4 py-2.5 font-medium">Date</th>
                                     <th className="px-4 py-2.5 font-medium">Status</th>
@@ -1235,10 +1229,10 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                                   </tr>
                                 </thead>
 
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody className="divide-y divide-[#EEECE5]">
                                   {days.length === 0 ? (
                                     <tr>
-                                      <td colSpan={10} className="px-4 py-6 text-center text-slate-500">
+                                      <td colSpan={10} className="px-4 py-6 text-center text-[#85847C]">
                                         No days match the selected filter.
                                       </td>
                                     </tr>
@@ -1254,7 +1248,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
 
                                       return (
                                         <tr key={day.date}>
-                                          <td className="whitespace-nowrap px-4 py-2.5 font-medium text-slate-700">
+                                          <td className="whitespace-nowrap px-4 py-2.5 font-medium text-[#45443D]">
                                             {formatDate(day.date, true)}
                                           </td>
                                           <td className="px-4 py-2.5">
@@ -1267,7 +1261,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                                               }
                                             />
                                           </td>
-                                          <td className="px-4 py-2.5 text-slate-600">
+                                          <td className="px-4 py-2.5 text-[#66655D]">
                                             {getHalfDayReason(attendance)}
                                           </td>
                                           <td className="px-4 py-2.5 tabular-nums">
@@ -1279,7 +1273,7 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                                           <td className={`px-4 py-2.5 tabular-nums ${short ? "font-medium text-orange-700" : ""}`}>
                                             {attendance ? formatMinutes(attendance.workedMinutes) : "—"}
                                           </td>
-                                          <td className="px-4 py-2.5 tabular-nums text-slate-500">
+                                          <td className="px-4 py-2.5 tabular-nums text-[#85847C]">
                                             {attendance?.requiredWorkingMinutes == null
                                               ? "—"
                                               : formatMinutes(attendance.requiredWorkingMinutes)}
@@ -1295,10 +1289,10 @@ export default function AttendanceReportsClient({ initialDate, role }) {
                                                 −{attendance.halfDayLeaveDeducted} day
                                               </span>
                                             ) : (
-                                              <span className="text-slate-400">0</span>
+                                              <span className="text-[#A5A398]">0</span>
                                             )}
                                           </td>
-                                          <td className="px-4 py-2.5 text-slate-600">
+                                          <td className="px-4 py-2.5 text-[#66655D]">
                                             {getDayNote(day)}
                                           </td>
                                         </tr>

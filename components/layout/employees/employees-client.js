@@ -23,16 +23,16 @@ const PAGE_SIZE = 10;
 /* ---------- style tokens (shared with the dashboard) ---------- */
 
 const card =
-  "rounded-[28px] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_rgba(16,24,40,0.06)]";
+  "rounded-[24px] border border-[#EEECE5] bg-white";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-transparent bg-slate-100 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-lime-400 focus:bg-white focus:ring-4 focus:ring-lime-200/60";
+  "h-11 w-full rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3.5 text-sm text-[#35352F] placeholder:text-[#A5A298] outline-none transition focus:border-[#B8B3A5] focus:bg-white focus:ring-2 focus:ring-[#E8E5DC]";
 
 const pillDark =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime-300/60 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-[#252521] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#45443B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9D6CA] disabled:opacity-60";
 
 const pillLight =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime-300/60 disabled:opacity-40";
+  "inline-flex items-center justify-center gap-2 rounded-full border border-[#E8E5DC] bg-white px-4 py-2.5 text-sm font-medium text-[#55544D] transition hover:bg-[#F8F7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8E5DC] disabled:opacity-40";
 
 const defaultSchedule = {
   officeStartTime: "09:00",
@@ -428,21 +428,21 @@ export default function EmployeesClient() {
   }
 
   return (
-    <div className="relative isolate overflow-hidden rounded-[32px] bg-[#EEF0F3] p-4 sm:p-6 lg:p-8">
+    <div className="relative isolate overflow-hidden rounded-[28px] bg-[#F3F2EE] p-4 sm:p-6 lg:p-8">
       {/* pastel glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -right-24 -top-32 h-[400px] w-[540px] rounded-full bg-gradient-to-br from-pink-200 via-amber-100 to-sky-200 opacity-70 blur-3xl" />
-        <div className="absolute -left-24 bottom-0 h-[300px] w-[420px] rounded-full bg-lime-100 opacity-70 blur-3xl" />
+        <div className="absolute -right-24 -top-32 h-[400px] w-[540px] rounded-full bg-gradient-to-br from-[#F4E9DD] via-[#F1EDE2] to-[#E7EEE5] opacity-70 blur-3xl" />
+        <div className="absolute -left-24 bottom-0 h-[300px] w-[420px] rounded-full bg-[#E8ECDD] opacity-70 blur-3xl" />
       </div>
 
       <div className="space-y-5">
         {/* Heading */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
-            <h1 className="text-2xl font-medium tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-3xl font-medium tracking-tight text-[#252521] sm:text-[40px]">
               Employees
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-2 text-sm leading-6 text-[#85847C]">
               Manage employee records, roles, departments and work schedules.
             </p>
           </div>
@@ -490,10 +490,10 @@ export default function EmployeesClient() {
         <div className={`${card} overflow-hidden`}>
           <div className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="text-sm font-medium text-slate-900">
+              <h2 className="text-sm font-semibold text-[#33332D]">
                 All Employees
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#929087]">
                 {pagination.total || 0} employee(s) found
               </p>
             </div>
@@ -502,7 +502,7 @@ export default function EmployeesClient() {
               <div className="relative">
                 <Search
                   size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A5A298]"
                 />
                 <input
                   value={search}
@@ -548,7 +548,7 @@ export default function EmployeesClient() {
               <button
                 onClick={fetchEmployees}
                 disabled={loading}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white transition hover:bg-slate-700 disabled:opacity-50"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#252521] px-5 text-sm font-semibold text-white transition hover:bg-[#45443B] disabled:opacity-50"
               >
                 <RefreshCw
                   size={15}
@@ -560,19 +560,19 @@ export default function EmployeesClient() {
           </div>
 
           {loading ? (
-            <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-slate-500">
+            <div className="flex min-h-56 items-center justify-center gap-2 text-sm text-[#85847C]">
               <Loader2 size={20} className="animate-spin" />
               Loading employees...
             </div>
           ) : employees.length === 0 ? (
             <div className="flex min-h-64 flex-col items-center justify-center px-4 text-center">
-              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-lime-200">
+              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#E7EED7]">
                 <Users size={24} className="text-slate-800" />
               </div>
-              <h3 className="font-medium text-slate-900">
+              <h3 className="font-medium text-[#252521]">
                 No employees found
               </h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-2 text-sm leading-6 text-[#85847C]">
                 Try changing your filters or add a new employee.
               </p>
               <button onClick={openCreateModal} className={`${pillDark} mt-4`}>
@@ -584,7 +584,7 @@ export default function EmployeesClient() {
             <>
               <div className="overflow-x-auto px-5">
                 <table className="w-full min-w-[900px] text-left">
-                  <thead className="text-xs text-slate-400">
+                  <thead className="text-xs text-[#A5A298]">
                     <tr>
                       <th className="pb-3 pr-4 font-normal">Employee</th>
                       <th className="pb-3 pr-4 font-normal">Role</th>
@@ -600,7 +600,7 @@ export default function EmployeesClient() {
                     {employees.map((employee) => (
                       <tr
                         key={idOf(employee._id)}
-                        className="border-t border-slate-100 transition hover:bg-slate-50/70"
+                        className="border-t border-[#EEECE5] transition hover:bg-[#FAF9F6]"
                       >
                         <td className="py-3.5 pr-4">
                           <div className="flex items-center gap-3">
@@ -613,10 +613,10 @@ export default function EmployeesClient() {
                                 .toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-medium text-slate-900">
+                              <p className="truncate text-sm font-semibold text-[#33332D]">
                                 {employee.name}
                               </p>
-                              <p className="truncate text-xs text-slate-400">
+                              <p className="truncate text-xs text-[#A5A298]">
                                 {employee.employeeCode} · {employee.email}
                               </p>
                             </div>
@@ -627,22 +627,22 @@ export default function EmployeesClient() {
                           <RoleBadge role={employee.role} />
                         </td>
 
-                        <td className="py-3.5 pr-4 text-sm text-slate-600">
+                        <td className="py-3.5 pr-4 text-sm text-[#66655D]">
                           {getEmployeeDepartment(employee)}
                         </td>
 
-                        <td className="py-3.5 pr-4 text-sm text-slate-600">
+                        <td className="py-3.5 pr-4 text-sm text-[#66655D]">
                           {getEmployeeManager(employee)}
                         </td>
 
                         <td className="py-3.5 pr-4">
-                          <div className="flex items-center gap-1.5 text-sm text-slate-700">
-                            <Clock3 size={14} className="text-slate-400" />
+                          <div className="flex items-center gap-1.5 text-sm text-[#55544D]">
+                            <Clock3 size={14} className="text-[#A5A298]" />
                             {employee.workSchedule?.officeStartTime || "09:00"}
                             {" – "}
                             {employee.workSchedule?.officeEndTime || "18:00"}
                           </div>
-                          <p className="mt-1 text-xs text-slate-400">
+                          <p className="mt-1 text-xs text-[#A5A298]">
                             Cutoff: {employee.workSchedule?.latestCheckIn || "11:00"}
                           </p>
                         </td>
@@ -678,8 +678,8 @@ export default function EmployeesClient() {
               </div>
 
               {/* Pagination */}
-              <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-slate-500">
+              <div className="flex flex-col gap-3 border-t border-[#EEECE5] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-[#85847C]">
                   Page {pagination.page || page} of{" "}
                   {Math.max(1, pagination.totalPages || 1)}
                   {" · "}
@@ -746,7 +746,7 @@ function EmployeeModal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[999px] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[999] flex items-center justify-center bg-[#252521]/45 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -755,12 +755,12 @@ function EmployeeModal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[28px] bg-white shadow-[0_30px_80px_rgba(16,24,40,0.3)]"
+        className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[26px] border border-[#EEECE5] bg-white shadow-[0_24px_70px_rgba(37,37,33,0.18)]"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between bg-white/95 px-6 py-5 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#EEECE5] bg-white/95 px-6 py-5 backdrop-blur">
           <div>
-            <h2 className="text-lg font-medium text-slate-900">{title}</h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <h2 className="text-lg font-medium text-[#252521]">{title}</h2>
+            <p className="mt-1 text-xs text-[#929087]">
               Employee details and individual attendance schedule
             </p>
           </div>
@@ -768,7 +768,7 @@ function EmployeeModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F0EFE9] text-[#66655D] transition hover:bg-[#E8E6DE]"
             aria-label="Close"
           >
             <X size={17} />
@@ -779,7 +779,7 @@ function EmployeeModal({
           {error && (
             <div
               role="alert"
-              className="rounded-2xl bg-red-50 p-3 text-sm text-red-700"
+              className="rounded-2xl border border-[#F0D8D2] bg-[#FBF0ED] p-3 text-sm text-[#A34D40]"
             >
               {error}
             </div>
@@ -926,7 +926,7 @@ function EmployeeModal({
           </FormSection>
 
           <FormSection title="Individual office schedule">
-            <p className="mb-4 text-xs text-slate-500">
+            <p className="mb-4 text-xs text-[#929087]">
               These values control this employee's normal office timing and
               late-arrival attendance rules.
             </p>
@@ -987,7 +987,7 @@ function EmployeeModal({
                   required
                   className={inputClass}
                 />
-                <p className="mt-1.5 text-xs text-slate-400">
+                <p className="mt-1.5 text-xs text-[#A5A298]">
                   Current value: {minutesToHours(form.requiredWorkingMinutes)}
                 </p>
               </Field>
@@ -1003,7 +1003,7 @@ function EmployeeModal({
                   required
                   className={inputClass}
                 />
-                <p className="mt-1.5 text-xs text-slate-400">
+                <p className="mt-1.5 text-xs text-[#A5A298]">
                   Current value: {minutesToHours(form.lateArrivalRequiredMinutes)}
                 </p>
               </Field>
@@ -1011,7 +1011,7 @@ function EmployeeModal({
           </FormSection>
 
           <FormSection title="Saturday work from home">
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-slate-50 p-4 transition hover:bg-lime-50">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-[#F8F7F2] p-4 transition hover:bg-[#F6F7F0]">
               <input
                 type="checkbox"
                 checked={Boolean(form.saturday.enabled)}
@@ -1019,10 +1019,10 @@ function EmployeeModal({
                 className="mt-1 h-4 w-4 rounded border-slate-300 accent-slate-900"
               />
               <span>
-                <span className="block text-sm font-medium text-slate-900">
+                <span className="block text-sm font-semibold text-[#33332D]">
                   Enable Saturday WFH for this employee
                 </span>
-                <span className="mt-1 block text-xs text-slate-500">
+                <span className="mt-1 block text-xs text-[#929087]">
                   Only selected employees will be assigned Saturday WFH.
                 </span>
               </span>
@@ -1040,7 +1040,7 @@ function EmployeeModal({
                     }
                     className={inputClass}
                   />
-                  <p className="mt-1.5 text-xs text-slate-400">
+                  <p className="mt-1.5 text-xs text-[#A5A298]">
                     Current value:{" "}
                     {minutesToHours(form.saturday.requiredWorkingMinutes)}{" "}
                     (default 6 hours)
@@ -1050,12 +1050,12 @@ function EmployeeModal({
             )}
           </FormSection>
 
-          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 border-t border-[#EEECE5] pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-full bg-slate-100 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+              className="rounded-full bg-[#F0EFE9] px-5 py-2.5 text-sm font-medium text-[#55544D] transition hover:bg-[#E8E6DE]"
             >
               Cancel
             </button>
@@ -1074,7 +1074,7 @@ function EmployeeModal({
 function FormSection({ title, children }) {
   return (
     <section>
-      <h3 className="mb-3 text-sm font-medium text-slate-900">{title}</h3>
+      <h3 className="mb-3 text-sm font-semibold text-[#33332D]">{title}</h3>
       {children}
     </section>
   );
@@ -1083,7 +1083,7 @@ function FormSection({ title, children }) {
 function Field({ label, required = false, children }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm text-slate-600">
+      <label className="mb-1.5 block text-sm text-[#66655D]">
         {label}
         {required && <span className="ml-1 text-red-500">*</span>}
       </label>
@@ -1095,17 +1095,17 @@ function Field({ label, required = false, children }) {
 function StatCard({ label, value, icon: Icon, tone = "white" }) {
   return (
     <div
-      className={`rounded-[28px] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_10px_30px_rgba(16,24,40,0.06)] ${
-        tone === "mint" ? "bg-[#D3EBDD]" : "bg-white"
+      className={`rounded-[24px] border border-[#EEECE5] p-5 sm:p-6 ${
+        tone === "mint" ? "bg-[#E8F2EB]" : "bg-white"
       }`}
     >
       <div className="flex items-start justify-between">
-        <p className="text-sm text-slate-600">{label}</p>
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-lime-300 text-slate-900">
+        <p className="text-sm text-[#66655D]">{label}</p>
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E7EED7] text-[#252521]">
           <Icon size={17} />
         </div>
       </div>
-      <p className="mt-4 text-4xl font-medium tabular-nums tracking-tight text-slate-900">
+      <p className="mt-4 text-4xl font-semibold tabular-nums tracking-tight text-[#252521]">
         {value}
       </p>
     </div>
@@ -1114,10 +1114,10 @@ function StatCard({ label, value, icon: Icon, tone = "white" }) {
 
 function RoleBadge({ role }) {
   const styles = {
-    admin: "bg-violet-100 text-violet-700",
-    hr: "bg-pink-100 text-pink-700",
-    manager: "bg-sky-100 text-sky-700",
-    employee: "bg-slate-100 text-slate-700",
+    admin: "bg-[#F0EAF7] text-[#76618E]",
+    hr: "bg-[#F8EDE3] text-[#9B704D]",
+    manager: "bg-[#EAF0F5] text-[#58748C]",
+    employee: "bg-[#F0EFE9] text-[#55544D]",
   };
 
   return (
@@ -1137,7 +1137,7 @@ function StatusBadge({ status }) {
   return (
     <span
       className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-        active ? "bg-lime-200 text-lime-900" : "bg-violet-100 text-violet-700"
+        active ? "bg-[#E7EED7] text-[#66734A]" : "bg-[#F0EAF7] text-[#76618E]"
       }`}
     >
       {active ? "Active" : "Inactive"}
@@ -1152,10 +1152,10 @@ function ActionButton({ children, title, onClick, danger = false }) {
       title={title}
       aria-label={title}
       onClick={onClick}
-      className={`flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime-300/60 ${
+      className={`flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#D9D6CA] ${
         danger
-          ? "hover:bg-red-50 hover:text-red-600"
-          : "hover:bg-lime-100 hover:text-slate-900"
+          ? "hover:bg-[#FBF0ED] hover:text-[#A34D40]"
+          : "hover:bg-[#EEF3DF] hover:text-[#252521]"
       }`}
     >
       {children}
@@ -1170,7 +1170,7 @@ function Alert({ type, message, onClose }) {
     <div
       role={isError ? "alert" : "status"}
       className={`flex items-start gap-2 rounded-2xl p-3.5 text-sm ${
-        isError ? "bg-red-50 text-red-700" : "bg-lime-100 text-lime-900"
+        isError ? "bg-[#FBF0ED] text-[#A34D40]" : "bg-[#EEF3DF] text-[#66734A]"
       }`}
     >
       {isError ? (
