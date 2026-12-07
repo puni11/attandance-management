@@ -279,8 +279,6 @@ export default function AttendanceClient() {
               className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1C1C1E] px-5 text-sm font-medium text-white outline-none transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-[#1C1C1E]/40 focus-visible:ring-offset-2`}
             >
               <History size={16} />
-              <span className="hidden sm:inline">View history</span>
-              <span className="sm:hidden">History</span>
             </Link>
           </div>
         </div>

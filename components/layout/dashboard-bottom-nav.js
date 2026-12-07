@@ -79,12 +79,6 @@ const navigation = [
         roles: ["employee", "manager", "hr", "admin"],
       },
       {
-        label: "Check in with QR",
-        href: "/dashboard/attendance/qr",
-        icon: QrCode,
-        roles: ["employee", "manager", "hr", "admin"],
-      },
-      {
         label: "History",
         href: "/dashboard/attendance/history",
         icon: History,
@@ -347,8 +341,8 @@ export default function DashboardBottomNav({ user }) {
 
       <nav
         aria-label="Main"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 lg:hidden"
-        style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3 py-2 lg:hidden"
+        style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}
       >
         <div ref={rootRef} className="pointer-events-auto relative max-w-full">
           {/* SUBMENU POPOVER */}
@@ -381,7 +375,7 @@ export default function DashboardBottomNav({ user }) {
 
           {/* DOCK */}
           <div
-            className="flex items-center gap-1 rounded-full p-1.5 shadow-[0_10px_32px_rgba(28,28,30,0.16)]"
+            className="flex items-center gap-1 rounded-full p-2.5 shadow-[0_10px_32px_rgba(28,28,30,0.16)]"
             style={{ background: BAR }}
           >
             {dockItems.map((item) => {

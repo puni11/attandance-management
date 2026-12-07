@@ -428,7 +428,7 @@ export default function EmployeesClient() {
   }
 
   return (
-    <div className="relative isolate overflow-hidden rounded-[28px] bg-[#F3F2EE] p-4 sm:p-6 lg:p-8">
+    <div className="relative isolate overflow-hidden bg-[#F3F2EE] p-4 sm:p-6 lg:p-8">
       {/* pastel glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -right-24 -top-32 h-[400px] w-[540px] rounded-full bg-gradient-to-br from-[#F4E9DD] via-[#F1EDE2] to-[#E7EEE5] opacity-70 blur-3xl" />
@@ -467,7 +467,7 @@ export default function EmployeesClient() {
         )}
 
         {/* Stats */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <StatCard
             label="Employees in this view"
             value={pagination.total || 0}
@@ -1095,7 +1095,7 @@ function Field({ label, required = false, children }) {
 function StatCard({ label, value, icon: Icon, tone = "white" }) {
   return (
     <div
-      className={`rounded-[24px] border border-[#EEECE5] p-5 sm:p-6 ${
+      className={`rounded-[24px] border border-[#acacac] p-5 sm:p-6 ${
         tone === "mint" ? "bg-[#E8F2EB]" : "bg-white"
       }`}
     >
