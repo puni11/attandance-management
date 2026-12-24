@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -22,8 +23,7 @@ const PAGE_SIZE = 10;
 
 /* ---------- style tokens (shared with the dashboard) ---------- */
 
-const card =
-  "rounded-[24px] border border-[#EEECE5] bg-white";
+const card = "rounded-[24px] border border-[#EEECE5] bg-white";
 
 const inputClass =
   "h-11 w-full rounded-[13px] border border-[#E8E5DC] bg-[#F8F7F2] px-3.5 text-sm text-[#35352F] placeholder:text-[#A5A298] outline-none transition focus:border-[#B8B3A5] focus:bg-white focus:ring-2 focus:ring-[#E8E5DC]";
@@ -41,11 +41,6 @@ const defaultSchedule = {
   gracePeriodMinutes: 30,
   requiredWorkingMinutes: 480,
   lateArrivalRequiredMinutes: 510,
-  saturday: {
-    enabled: false,
-    mode: "wfh",
-    requiredWorkingMinutes: 360,
-  },
 };
 
 const initialForm = {
@@ -127,13 +122,6 @@ function normalizeEmployee(employee) {
     requiredWorkingMinutes: schedule.requiredWorkingMinutes ?? 480,
     lateArrivalRequiredMinutes:
       schedule.lateArrivalRequiredMinutes ?? 510,
-
-    saturday: {
-      enabled: schedule.saturday?.enabled ?? false,
-      mode: "wfh",
-      requiredWorkingMinutes:
-        schedule.saturday?.requiredWorkingMinutes ?? 360,
-    },
   };
 }
 
@@ -251,19 +239,11 @@ export default function EmployeesClient() {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
-  function updateSaturday(field, value) {
-    setForm((current) => ({
-      ...current,
-      saturday: { ...current.saturday, [field]: value },
-    }));
-  }
-
   function openCreateModal() {
     setEditingEmployee(null);
     setForm({
       ...initialForm,
       joiningDate: new Date().toISOString().slice(0, 10),
-      saturday: { ...defaultSchedule.saturday },
     });
     setError("");
     setModalOpen(true);
@@ -341,13 +321,6 @@ export default function EmployeesClient() {
           lateArrivalRequiredMinutes: Number(
             form.lateArrivalRequiredMinutes
           ),
-          saturday: {
-            enabled: Boolean(form.saturday.enabled),
-            mode: "wfh",
-            requiredWorkingMinutes: Number(
-              form.saturday.requiredWorkingMinutes
-            ),
-          },
         },
       };
 
@@ -724,7 +697,6 @@ export default function EmployeesClient() {
           onClose={closeModal}
           onSubmit={handleSubmit}
           onChange={updateField}
-          onSaturdayChange={updateSaturday}
         />
       )}
     </div>
@@ -742,7 +714,6 @@ function EmployeeModal({
   onClose,
   onSubmit,
   onChange,
-  onSaturdayChange,
 }) {
   return (
     <div
@@ -928,7 +899,8 @@ function EmployeeModal({
           <FormSection title="Individual office schedule">
             <p className="mb-4 text-xs text-[#929087]">
               These values control this employee's normal office timing and
-              late-arrival attendance rules.
+              late-arrival attendance rules. These office timings also apply
+              when the employee works from the office on Saturday.
             </p>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -992,7 +964,10 @@ function EmployeeModal({
                 </p>
               </Field>
 
-              <Field label="Approved late arrival working time (minutes)" required>
+              <Field
+                label="Approved late arrival working time (minutes)"
+                required
+              >
                 <input
                   type="number"
                   min="1"
@@ -1004,50 +979,11 @@ function EmployeeModal({
                   className={inputClass}
                 />
                 <p className="mt-1.5 text-xs text-[#A5A298]">
-                  Current value: {minutesToHours(form.lateArrivalRequiredMinutes)}
+                  Current value:{" "}
+                  {minutesToHours(form.lateArrivalRequiredMinutes)}
                 </p>
               </Field>
             </div>
-          </FormSection>
-
-          <FormSection title="Saturday work from home">
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-[#F8F7F2] p-4 transition hover:bg-[#F6F7F0]">
-              <input
-                type="checkbox"
-                checked={Boolean(form.saturday.enabled)}
-                onChange={(e) => onSaturdayChange("enabled", e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-slate-300 accent-slate-900"
-              />
-              <span>
-                <span className="block text-sm font-semibold text-[#33332D]">
-                  Enable Saturday WFH for this employee
-                </span>
-                <span className="mt-1 block text-xs text-[#929087]">
-                  Only selected employees will be assigned Saturday WFH.
-                </span>
-              </span>
-            </label>
-
-            {form.saturday.enabled && (
-              <div className="mt-4 max-w-sm">
-                <Field label="Saturday required working time (minutes)">
-                  <input
-                    type="number"
-                    min="1"
-                    value={form.saturday.requiredWorkingMinutes}
-                    onChange={(e) =>
-                      onSaturdayChange("requiredWorkingMinutes", e.target.value)
-                    }
-                    className={inputClass}
-                  />
-                  <p className="mt-1.5 text-xs text-[#A5A298]">
-                    Current value:{" "}
-                    {minutesToHours(form.saturday.requiredWorkingMinutes)}{" "}
-                    (default 6 hours)
-                  </p>
-                </Field>
-              </div>
-            )}
           </FormSection>
 
           <div className="flex flex-col-reverse gap-3 border-t border-[#EEECE5] pt-5 sm:flex-row sm:justify-end">

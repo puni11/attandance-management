@@ -40,17 +40,8 @@ function formatMinutes(minutes) {
 
 /**
  * Deducts 0.5 annual leave exactly once per employee/date.
- *
- * automaticDeductionKeys is an idempotency field on the
- * existing leave_balances document.
- *
- * Negative balances are allowed.
  */
-async function deductAutomaticHalfDay(
-  db,
-  employee,
-  dateKey
-) {
+async function deductAutomaticHalfDay(db, employee, dateKey) {
   const year = Number(dateKey.slice(0, 4));
 
   const balance = await getOrCreateLeaveBalance(
@@ -92,8 +83,6 @@ async function deductAutomaticHalfDay(
     };
   }
 
-  // A previous attempt may have deducted the leave
-  // but failed before saving the attendance checkout.
   const currentBalance = await db.collection("leave_balances").findOne({
     _id: balance._id,
     automaticDeductionKeys: deductionKey,
@@ -132,13 +121,10 @@ export async function POST(request) {
     }
 
     if (!validateCoordinates(latitude, longitude)) {
-      return fail(
-        "Please allow location access and try again."
-      );
+      return fail("Please allow location access and try again.");
     }
 
     const db = await connectDB();
-
     const employeeId = new ObjectId(user._id);
 
     const employee = await db.collection("users").findOne({
@@ -157,27 +143,18 @@ export async function POST(request) {
 
     const attendanceCollection = db.collection("attendance");
 
-    // --------------------------------
-    // FIND TODAY'S ATTENDANCE
-    // --------------------------------
-
+    // Find today's attendance.
     const attendance = await attendanceCollection.findOne({
       employeeId,
       dateKey: indiaNow.dateKey,
     });
 
     if (!attendance) {
-      return fail(
-        "You have not checked in today.",
-        404
-      );
+      return fail("You have not checked in today.", 404);
     }
 
     if (attendance.checkOut?.timestamp) {
-      return fail(
-        "You have already checked out today.",
-        409
-      );
+      return fail("You have already checked out today.", 409);
     }
 
     if (attendance.attendanceType !== mode) {
@@ -193,10 +170,7 @@ export async function POST(request) {
       );
     }
 
-    // --------------------------------
-    // LOCATION VALIDATION
-    // --------------------------------
-
+    // Location validation.
     const numericLatitude = Number(latitude);
     const numericLongitude = Number(longitude);
 
@@ -236,10 +210,7 @@ export async function POST(request) {
 
     // Web Out records GPS without a home-location restriction.
 
-    // --------------------------------
-    // WORKING MINUTES
-    // --------------------------------
-
+    // Calculate working minutes.
     if (!attendance.checkIn?.timestamp) {
       return fail(
         "Check-in timestamp is missing. Please contact HR."
@@ -279,13 +250,8 @@ export async function POST(request) {
       elapsedMinutes - breakMinutes
     );
 
-    // --------------------------------
-    // SATURDAY WFH
-    // --------------------------------
-
-    // Saturday WFH is completely excluded from the
-    // 390-minute automatic half-day and leave deduction.
-    // Its existing 360-minute requirement remains.
+    // Saturday WFH: six working hours are mandatory.
+    // No normal weekday automatic half-day deduction applies.
     if (attendance.isSaturdayWfh === true) {
       const requiredMinutes = 360;
 
@@ -296,15 +262,10 @@ export async function POST(request) {
       }
     }
 
-    // --------------------------------
-    // AUTOMATIC HALF-DAY
-    // --------------------------------
-
+    // Automatic half-day calculation.
     const alreadyHalfDayDueToLateArrival =
       attendance.isAutomaticHalfDay === true;
 
-    // An approved half-day leave has already been deducted
-    // through the leave approval process. Do not deduct again.
     const alreadyHasApprovedHalfDayLeave =
       attendance.leaveStatus === "half_day_leave";
 
@@ -324,10 +285,7 @@ export async function POST(request) {
       );
     }
 
-    // --------------------------------
-    // CHECKOUT RECORD
-    // --------------------------------
-
+    // Checkout record.
     const checkOut = {
       time: indiaNow.time,
       timestamp: now,
@@ -364,10 +322,7 @@ export async function POST(request) {
         `early_checkout_half_day_${indiaNow.dateKey}`;
     }
 
-    // --------------------------------
-    // SAVE CHECKOUT ATOMICALLY
-    // --------------------------------
-
+    // Save checkout atomically.
     const result = await attendanceCollection.updateOne(
       {
         _id: attendance._id,
@@ -391,10 +346,7 @@ export async function POST(request) {
       );
     }
 
-    // --------------------------------
-    // SUCCESS RESPONSE
-    // --------------------------------
-
+    // Success response.
     let message;
 
     if (attendance.isSaturdayWfh === true) {
@@ -454,10 +406,7 @@ export async function POST(request) {
       return fail("Access denied.", 403);
     }
 
-    console.error(
-      "Attendance checkout error:",
-      error
-    );
+    console.error("Attendance checkout error:", error);
 
     return fail("Unable to check out.", 500);
   }

@@ -49,11 +49,18 @@ const navigation = [
         icon: Users,
         roles: ["manager", "hr", "admin"],
       },
+      
       {
         label: "Departments",
         href: "/dashboard/departments",
         icon: Building2,
         roles: ["hr", "admin"],
+      },
+        {
+        label: "Colleague",
+        href: "/dashboard/colleague",
+        icon: Users,
+        roles: ["manager", "hr", "admin", 'employee'],
       },
     ],
   },

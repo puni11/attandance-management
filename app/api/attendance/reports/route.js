@@ -77,10 +77,9 @@ function getReportStatus({
     return "holiday";
   }
 
-  if (
-    workday.reason === "SUNDAY" ||
-    workday.reason === "SATURDAY_OFF"
-  ) {
+  // Sunday is the only weekly off.
+  // Saturday is a mandatory working day.
+  if (workday.reason === "SUNDAY") {
     return "weekly_off";
   }
 
@@ -330,10 +329,13 @@ async function buildPeriod(
           status
         );
 
+        // Monday to Saturday are working days.
+        // Sunday and company holidays are non-working days.
         const isScheduledWorkingDay = ![
           "SUNDAY",
-          "SATURDAY_OFF",
           "HOLIDAY",
+          "APPROVED_FULL_DAY_LEAVE",
+          "APPROVED_LEAVE",
         ].includes(workday.reason);
 
         days.push({

@@ -105,22 +105,15 @@ export async function POST(request) {
     }
 
     const [year, month, day] = indiaNow.dateKey.split("-").map(Number);
+
     const weekday = new Date(
       Date.UTC(year, month - 1, day, 12)
     ).getUTCDay();
 
-    const isSaturdayWfh =
-      weekday === 6 &&
-      employee.workSchedule?.saturday?.enabled === true &&
-      employee.workSchedule?.saturday?.mode === "wfh";
-
-    // Saturday WFH employees must use Web In.
-    if (isSaturdayWfh && mode !== "web") {
-      return fail(
-        "Today is your scheduled Saturday WFH day. Please use Web In.",
-        403
-      );
-    }
+    // Saturday is mandatory working day for every employee.
+    // Employees can choose either Office or WFH attendance.
+    const isSaturday = weekday === 6;
+    const isSaturdayWfh = isSaturday && mode === "web";
 
     let distanceFromOffice = null;
 
@@ -169,7 +162,8 @@ export async function POST(request) {
     let requiredWorkingMinutes = 480;
 
     if (isSaturdayWfh) {
-      // No office start-time or late-arrival cutoff on Saturday WFH.
+      // Saturday WFH requires six working hours.
+      // No office start-time or late-arrival cutoff.
       requiredWorkingMinutes = 360;
     } else {
       const timings = getEmployeeOfficeTimings(employee, policy);
@@ -216,8 +210,8 @@ export async function POST(request) {
       }
 
       requiredWorkingMinutes = isAutomaticHalfDay
-  ? null
-  : timings.requiredWorkingMinutes;
+        ? null
+        : timings.requiredWorkingMinutes;
     }
 
     const now = new Date();
