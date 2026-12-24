@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
 import { Bell, LogOut, ChevronDown, Clock3 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function DashboardHeader({ user }) {
   const [profileOpen, setProfileOpen] = useState(false);
@@ -130,7 +131,14 @@ export default function DashboardHeader({ user }) {
                 </p>
                 <p className="truncate text-xs text-[#5F6368]">{user?.email}</p>
               </div>
-
+<Link
+                
+                href={'/dashboard/profile'}
+                className="mt-2 flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#D93025] outline-none transition-colors hover:bg-[#FCE8E6] focus-visible:ring-2 focus-visible:ring-[#D93025]"
+              >
+                <LogOut size={17} />
+                Profile
+              </Link>
               <button
                 type="button"
                 role="menuitem"
