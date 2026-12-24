@@ -22,6 +22,7 @@ import {
   ClipboardCheck,
   MoreHorizontal,
   ChevronUp,
+  User2,
 } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -95,6 +96,12 @@ const navigation = [
         href: "/dashboard/attendance/late-approvals",
         icon: Clock10,
         roles: ["manager", "hr", "admin"],
+      },
+      {
+        label: "Colleague",
+        href: "/dashboard/colleague",
+        icon: User2,
+        roles: ["employee", "manager", "hr", "admin"],
       },
     ],
   },
