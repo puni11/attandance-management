@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
-import { Bell, LogOut, ChevronDown, Clock3 } from "lucide-react";
+import { Bell, LogOut, ChevronDown, Clock3, User2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -134,9 +134,9 @@ export default function DashboardHeader({ user }) {
 <Link
                 
                 href={'/dashboard/profile'}
-                className="mt-2 flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#D93025] outline-none transition-colors hover:bg-[#FCE8E6] focus-visible:ring-2 focus-visible:ring-[#D93025]"
+                className="mt-2 flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#000] outline-none transition-colors hover:bg-[#e2e2e2] focus-visible:ring-2 focus-visible:ring-[#e2e2e2]"
               >
-                <LogOut size={17} />
+                <User2 size={17} />
                 Profile
               </Link>
               <button
