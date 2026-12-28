@@ -6,6 +6,7 @@ import {
   ChevronRight, Clock3, FileClock, Hourglass, LogIn, LogOut, RefreshCw, Timer,
   UserCheck, Users, Wallet,
 } from "lucide-react";
+import AttendanceClient from "../attendance/attendance-client";
 
 /* ------------------------------------------------------------------ */
 /* Design tokens                                                       */
@@ -470,7 +471,7 @@ function TodayCard({ data, trend }) {
     : [];
 
   return (
-    <Card tone="sage">
+    <Card tone="cream">
       <CardHead label="Today" color="#7FA06B" right={<RoundIcon icon={Icon} />} />
 
       <div className="flex items-end justify-between gap-4">
@@ -624,12 +625,17 @@ function PersonalView({ data }) {
 
   return (
     <div className="space-y-4 sm:space-y-5">
+     
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-4">
+        <AttendanceClient isDash={true} />
+          </div>
+        <div className="lg:col-span-4">
+           
           <TodayCard data={data} trend={trend} />
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-4">
           <Card tone="sky">
             <CardHead label="Hours worked" color="#8C9FD4" right={<RoundIcon icon={Clock3} />} />
             <p className={`text-5xl font-light tabular-nums tracking-tight sm:text-6xl ${INK}`}>{formatMinutes(a.totalWorkedMinutes)}</p>

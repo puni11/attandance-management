@@ -317,6 +317,55 @@ export async function POST(request) {
 
     const result = await db.collection("leave_requests").insertOne(leave);
 
+// Notify reporting manager about new leave application.
+try {
+  if (employee.reportingManagerId) {
+    const managerId = employee.reportingManagerId.toString();
+
+    const subscriptions = await db
+      .collection("push_subscriptions")
+      .find({
+        userId: managerId,
+        active: true,
+      })
+      .toArray();
+
+    const payload = {
+      title: "New Leave Application",
+      body: `${employee.name} (${employee.employeeCode || ""}) has applied for leave from ${data.startDate} to ${data.endDate}.`,
+      url: "/dashboard/leaves",
+      tag: `leave-${result.insertedId}`,
+    };
+
+    await Promise.allSettled(
+      subscriptions.map(async (item) => {
+        try {
+          await sendPushNotification(item.subscription, payload);
+        } catch (error) {
+          if ([404, 410].includes(error.statusCode)) {
+            await db.collection("push_subscriptions").updateOne(
+              { _id: item._id },
+              {
+                $set: {
+                  active: false,
+                  updatedAt: new Date(),
+                },
+              }
+            );
+          }
+
+          throw error;
+        }
+      })
+    );
+  }
+} catch (notificationError) {
+  console.error(
+    "Manager leave notification failed:",
+    notificationError
+  );
+}
+
     return NextResponse.json(
       {
         success: true,

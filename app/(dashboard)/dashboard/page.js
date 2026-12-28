@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/permissions";
 import DashboardShell from "@/components/layout/dashboard-shell";
 import EmployeeDashboardClient from "@/components/dashboard/employee-dashboard-client";
+import PushNotificationManager from "@/components/PushNotificationManager";
+import TestPushButton from "@/components/TestPushButton";
 
 export default async function EmployeesPage() {
   const user = await getCurrentUser();
@@ -25,6 +27,7 @@ export default async function EmployeesPage() {
   return (
     <DashboardShell user={safeUser}>
       <EmployeeDashboardClient />
+      <PushNotificationManager />
     </DashboardShell>
   );
 }

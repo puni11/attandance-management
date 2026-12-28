@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   MapPin,
@@ -71,13 +71,67 @@ function Tile({ icon: Icon, label, value }) {
   );
 }
 
-export default function AttendanceClient() {
+function ConfirmModal({ open, title, message, warning, confirmLabel, onConfirm, onCancel }) {
+  const ref = useRef(null);
+
+  // showModal() gives focus trapping, Escape to close and a backdrop
+  useEffect(() => {
+    const dialog = ref.current;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onCancel}
+      onClick={(e) => e.target === e.currentTarget && onCancel()}
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-message"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[28px] bg-white p-0 backdrop:bg-black/40"
+    >
+      <div className="p-6">
+        <h2 id="confirm-title" className={`text-xl font-medium ${INK}`}>
+          {title}
+        </h2>
+        <p id="confirm-message" className="mt-2 text-sm leading-6 text-[#6f6f68]">
+          {message}
+        </p>
+        {warning && (
+          <p className="mt-3 rounded-2xl bg-[#FAE7DB] p-3 text-sm text-[#8A4B2A]">
+            {warning}
+          </p>
+        )}
+        <div className="mt-6 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            autoFocus
+            onClick={onCancel}
+            className={`h-12 rounded-full bg-[#F3F2EE] text-sm font-medium hover:bg-[#EDEBE5] focus-visible:ring-2 focus-visible:ring-[#1C1C1E]/40 ${INK}`}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="h-12 rounded-full bg-[#1C1C1E] text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-[#1C1C1E]/40 focus-visible:ring-offset-2"
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export default function AttendanceClient({isDash=false}) {
   const [mode, setMode] = useState("office");
   const [attendance, setAttendance] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [locationStatus, setLocationStatus] = useState("");
   const [now, setNow] = useState(null);
+  const [pendingAction, setPendingAction] = useState(null); // "check-in" | "check-out" | null
 
   // Live clock (set after mount to avoid hydration mismatch)
   useEffect(() => {
@@ -248,44 +302,61 @@ export default function AttendanceClient() {
         ? "Check out at office"
         : "Check out from home";
 
+  // Confirmation modal content
+  const isCheckOutPending = pendingAction === "check-out";
+  const placeText = activeMode === "office" ? "at the office" : "from home";
+  const shortBy =
+    isCheckOutPending && requiredMinutes > 0
+      ? Math.max(0, requiredMinutes - workedMinutes)
+      : 0;
+
+  const confirmAction = () => {
+    const action = pendingAction;
+    setPendingAction(null);
+    if (action) submitAttendance(action);
+  };
+
   return (
-    <div className="min-h-screen bg-[#F3F2EE]">
-      <div className="mx-auto w-full max-w-[1200px] space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className={`${isDash? "":"min-h-screen"} bg-[#F3F2EE]`}>
+      <div className={`mx-auto ${isDash? "w-full": "max-w-[1200px] space-y-6 p-4 sm:p-6 lg:p-8"}  `}>
         {/* Header */}
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-sm text-[#6f6f68]">
-              {dateText || "Mark your attendance for today"}
-            </p>
-            <h1 className={`mt-2 text-[40px] font-light leading-[1.05] tracking-tight sm:text-5xl ${INK}`}>
-              Attendance
-            </h1>
-          </div>
+        {!isDash && (
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-sm text-[#6f6f68]">
+                {dateText || "Mark your attendance for today"}
+              </p>
+              <h1 className={`mt-2 text-[40px] font-light leading-[1.05] tracking-tight sm:text-5xl ${INK}`}>
+                Attendance
+              </h1>
+            </div>
 
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={loadAttendance}
-              disabled={loading || submitting}
-              aria-label="Refresh attendance"
-              title="Refresh"
-              className={`flex h-11 w-11 items-center justify-center rounded-full bg-white outline-none transition-colors hover:bg-[#EDEBE5] focus-visible:ring-2 focus-visible:ring-[#1C1C1E]/40 disabled:opacity-50 ${INK}`}
-            >
-              <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
-            </button>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={loadAttendance}
+                disabled={loading || submitting}
+                aria-label="Refresh attendance"
+                title="Refresh"
+                className={`flex h-11 w-11 items-center justify-center rounded-full bg-white outline-none transition-colors hover:bg-[#EDEBE5] focus-visible:ring-2 focus-visible:ring-[#1C1C1E]/40 disabled:opacity-50 ${INK}`}
+              >
+                <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
+              </button>
 
-            <Link
-              href="/dashboard/attendance/history"
-              className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1C1C1E] px-5 text-sm font-medium text-white outline-none transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-[#1C1C1E]/40 focus-visible:ring-offset-2`}
-            >
-              <History size={16} />
-            </Link>
+              <Link
+                href="/dashboard/attendance/history"
+                aria-label="Attendance history"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1C1C1E] px-5 text-sm font-medium text-white outline-none transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-[#1C1C1E]/40 focus-visible:ring-offset-2"
+              >
+                <History size={16} />
+              </Link>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
           {/* Action panel */}
-          <div className="lg:col-span-7">
+          <div className={`${isDash? "lg:col-span-12" : "lg:col-span-7"}`}>
             <Card tone="sage">
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -369,7 +440,7 @@ export default function AttendanceClient() {
                       type="button"
                       disabled={submitting || (!canCheckIn && !canCheckOut)}
                       onClick={() =>
-                        submitAttendance(canCheckIn ? "check-in" : "check-out")
+                        setPendingAction(canCheckIn ? "check-in" : "check-out")
                       }
                       className="flex h-14 w-full items-center justify-center gap-3 rounded-full bg-[#1C1C1E] px-6 text-base font-medium text-white outline-none transition-transform hover:scale-[1.01] focus-visible:ring-2 focus-visible:ring-[#1C1C1E]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                     >
@@ -395,73 +466,75 @@ export default function AttendanceClient() {
           </div>
 
           {/* Today summary */}
-          <div className="lg:col-span-5">
-            <Card tone="sky">
-              <Dot color="#8C9FD4">Today</Dot>
+          {!isDash && (
+            <div className="lg:col-span-5">
+              <Card tone="sky">
+                <Dot color="#8C9FD4">Today</Dot>
 
-              <p className={`mt-3 text-5xl font-light tabular-nums tracking-tight sm:text-6xl ${INK}`}>
-                {formatMinutes(workedMinutes)}
-              </p>
-              <p className="mt-1 flex items-center gap-2 text-sm text-[#55554f]">
-                {isLive && (
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6E9A5B] opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6E9A5B]" />
-                  </span>
-                )}
-                {checkedOut ? "Total worked today" : isLive ? "Worked so far · updating live" : "Worked so far"}
-              </p>
+                <p className={`mt-3 text-5xl font-light tabular-nums tracking-tight sm:text-6xl ${INK}`}>
+                  {formatMinutes(workedMinutes)}
+                </p>
+                <p className="mt-1 flex items-center gap-2 text-sm text-[#55554f]">
+                  {isLive && (
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6E9A5B] opacity-60" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6E9A5B]" />
+                    </span>
+                  )}
+                  {checkedOut ? "Total worked today" : isLive ? "Worked so far · updating live" : "Worked so far"}
+                </p>
 
-              <div className="mt-6 grid grid-cols-2 gap-2.5">
-                <Tile icon={LogIn} label="Check in" value={attendance?.checkIn?.time || "--:--"} />
-                <Tile icon={LogOut} label="Check out" value={attendance?.checkOut?.time || "--:--"} />
-              </div>
-
-              {/* Progress toward required time */}
-              <div className="mt-2.5 rounded-2xl bg-white/70 p-4">
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="flex items-center gap-2 text-[#55554f]">
-                    <Timer size={16} />
-                    Required time
-                  </span>
-                  <span className={`font-medium ${INK}`}>
-                    {requiredMinutes != null
-                      ? formatMinutes(requiredMinutes)
-                      : "Starts at check in"}
-                  </span>
+                <div className="mt-6 grid grid-cols-2 gap-2.5">
+                  <Tile icon={LogIn} label="Check in" value={attendance?.checkIn?.time || "--:--"} />
+                  <Tile icon={LogOut} label="Check out" value={attendance?.checkOut?.time || "--:--"} />
                 </div>
 
-                {progress != null && (
-                  <>
-                    <div
-                      className="mt-3 h-2 overflow-hidden rounded-full bg-black/[0.07]"
-                      role="progressbar"
-                      aria-valuenow={progress}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label="Working time completed"
-                    >
+                {/* Progress toward required time */}
+                <div className="mt-2.5 rounded-2xl bg-white/70 p-4">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="flex items-center gap-2 text-[#55554f]">
+                      <Timer size={16} />
+                      Required time
+                    </span>
+                    <span className={`font-medium ${INK}`}>
+                      {requiredMinutes != null
+                        ? formatMinutes(requiredMinutes)
+                        : "Starts at check in"}
+                    </span>
+                  </div>
+
+                  {progress != null && (
+                    <>
                       <div
-                        className={`h-full rounded-full transition-all ${
-                          progress >= 100 ? "bg-[#6E9A5B]" : "bg-[#1C1C1E]"
-                        }`}
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-                    <p className="mt-2 text-xs text-[#6f6f68]">
-                      {progress >= 100
-                        ? "Required working time completed."
-                        : `${progress}% of required time completed.`}
-                    </p>
-                  </>
-                )}
-              </div>
-            </Card>
-          </div>
+                        className="mt-3 h-2 overflow-hidden rounded-full bg-black/[0.07]"
+                        role="progressbar"
+                        aria-valuenow={progress}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label="Working time completed"
+                      >
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            progress >= 100 ? "bg-[#6E9A5B]" : "bg-[#1C1C1E]"
+                          }`}
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                      <p className="mt-2 text-xs text-[#6f6f68]">
+                        {progress >= 100
+                          ? "Required working time completed."
+                          : `${progress}% of required time completed.`}
+                      </p>
+                    </>
+                  )}
+                </div>
+              </Card>
+            </div>
+          )}
         </div>
 
         {/* Details */}
-        {attendance && (
+        {attendance && !isDash && (
           <Card tone="white">
             <Dot color="#A78BD0">Today’s attendance details</Dot>
 
@@ -502,6 +575,24 @@ export default function AttendanceClient() {
           </Card>
         )}
       </div>
+
+      <ConfirmModal
+        open={pendingAction !== null}
+        title={isCheckOutPending ? "Check out now?" : "Check in now?"}
+        message={
+          isCheckOutPending
+            ? `You are checking out ${placeText} at ${clockText}, after ${formatMinutes(workedMinutes)} of work.`
+            : `You are checking in ${placeText} at ${clockText}. Your current location will be recorded.`
+        }
+        warning={
+          shortBy > 0
+            ? `You are ${formatMinutes(shortBy)} short of your required time.`
+            : null
+        }
+        confirmLabel={isCheckOutPending ? "Check out" : "Check in"}
+        onConfirm={confirmAction}
+        onCancel={() => setPendingAction(null)}
+      />
     </div>
   );
 }

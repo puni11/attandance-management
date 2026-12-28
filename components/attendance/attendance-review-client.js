@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   RefreshCw,
   Search,
@@ -15,6 +14,9 @@ import {
   ChevronRight,
   Filter,
   CalendarCheck,
+  ExternalLink,
+  MapPin,
+  X,
 } from "lucide-react";
 
 const FILTERS = [
@@ -86,6 +88,120 @@ function downloadCsv(records, date) {
   anchor.download = `attendance-review-${date}.csv`;
   anchor.click();
   URL.revokeObjectURL(url);
+}
+
+const hasCoords = (point) =>
+  point?.latitude != null && point?.longitude != null;
+
+function LocationModal({ record, onClose }) {
+  const ref = useRef(null);
+  const points = [
+    { key: "in", label: "Check in", data: record.checkIn },
+    { key: "out", label: "Check out", data: record.checkOut },
+  ].filter((point) => hasCoords(point.data));
+
+  const [selected, setSelected] = useState(points[0].key);
+  const point = points.find((item) => item.key === selected) || points[0];
+  const { latitude, longitude, distanceFromOffice, time } = point.data;
+  const query = `${latitude},${longitude}`;
+
+  useEffect(() => {
+    if (!ref.current.open) ref.current.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && ref.current.close()}
+      aria-label={`Location of ${record.employee.name}`}
+      className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-[24px] bg-[#FAF9F6] p-0 text-left backdrop:bg-black/40"
+    >
+      <div className="p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#252521]">
+              {record.employee.name}
+            </h2>
+            <p className="mt-0.5 text-xs text-[#85847C]">
+              {point.label} at {formatTime(time)} on {record.dateKey}
+              {distanceFromOffice != null &&
+                `, ${Math.round(distanceFromOffice)} m from office`}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => ref.current.close()}
+            aria-label="Close"
+            className="rounded-full border border-[#E4E1D8] bg-white p-2 text-[#55554D] hover:bg-[#F3F2EE]"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {points.length > 1 && (
+          <div className="mt-3 flex gap-2">
+            {points.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={item.key === point.key}
+                onClick={() => setSelected(item.key)}
+                className={`rounded-full px-4 py-2 text-xs font-semibold ${
+                  item.key === point.key
+                    ? "bg-[#292A25] text-white"
+                    : "border border-[#E9E6DC] bg-white text-[#68675F]"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <iframe
+          key={query}
+          title="Google Maps location"
+          src={`https://www.google.com/maps?q=${query}&z=17&output=embed`}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="mt-4 h-[60vh] max-h-[420px] w-full rounded-2xl border border-[#E8E5DC]"
+        />
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="tabular-nums text-[#68675F]">
+            {Number(latitude).toFixed(5)}, {Number(longitude).toFixed(5)}
+          </span>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${query}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-semibold text-[#55554D] underline"
+          >
+            Open in Google Maps
+            <ExternalLink size={13} />
+          </a>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+function LocationButton({ record, onView }) {
+  if (!hasCoords(record.checkIn) && !hasCoords(record.checkOut)) {
+    return <span className="text-xs text-[#96948A]">No location</span>;
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => onView(record)}
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E4E1D8] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#55554D] hover:bg-[#F3F2EE]"
+    >
+      <MapPin size={13} />
+      View location
+    </button>
+  );
 }
 
 function StatCard({ title, value, icon: Icon, subtitle, color }) {
@@ -184,6 +300,7 @@ export default function AttendanceReviewClient({ initialDate, role }) {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [locationRecord, setLocationRecord] = useState(null);
 
   const loadDepartments = useCallback(async () => {
     if (role === "manager") return;
@@ -474,7 +591,7 @@ export default function AttendanceReviewClient({ initialDate, role }) {
             <>
               {/* Desktop table */}
               <div className="hidden overflow-x-auto lg:block">
-                <table className="w-full min-w-[1050px] text-left text-sm">
+                <table className="w-full min-w-[1180px] text-left text-sm">
                   <thead className="bg-[#F3F2EE] text-[10px] uppercase tracking-[0.12em] text-[#85847C]">
                     <tr>
                       <th className="px-5 py-4 font-bold">Employee</th>
@@ -485,6 +602,7 @@ export default function AttendanceReviewClient({ initialDate, role }) {
                       <th className="px-4 py-4 font-bold">Required</th>
                       <th className="px-4 py-4 font-bold">Mode</th>
                       <th className="px-4 py-4 font-bold">Checkout</th>
+                      <th className="px-4 py-4 font-bold">Location</th>
                     </tr>
                   </thead>
 
@@ -544,6 +662,13 @@ export default function AttendanceReviewClient({ initialDate, role }) {
                         <td className="px-4 py-4">
                           <CheckoutBadge
                             completed={!!record.checkOut?.timestamp}
+                          />
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <LocationButton
+                            record={record}
+                            onView={setLocationRecord}
                           />
                         </td>
                       </tr>
@@ -615,6 +740,13 @@ export default function AttendanceReviewClient({ initialDate, role }) {
                         completed={!!record.checkOut?.timestamp}
                       />
                     </div>
+
+                    <div className="mt-3">
+                      <LocationButton
+                        record={record}
+                        onView={setLocationRecord}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -659,6 +791,13 @@ export default function AttendanceReviewClient({ initialDate, role }) {
           </div>
         </div>
       </div>
+
+      {locationRecord && (
+        <LocationModal
+          record={locationRecord}
+          onClose={() => setLocationRecord(null)}
+        />
+      )}
     </div>
   );
 }
