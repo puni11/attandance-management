@@ -43,6 +43,7 @@ jobs:
       - name: Build and Push HRMS Image
         env:
           NEXT_PUBLIC_APP_NAME: HRMS - Attendance Management
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           MONGODB_DB: ${{ secrets.MONGODB_DB }}
 
@@ -55,6 +56,7 @@ jobs:
 
           test -n "$MONGODB_URI"
           test -n "$MONGODB_DB"
+          test -n "$NEXT_PUBLIC_VAPID_PUBLIC_KEY"
 
           echo "Building HRMS Docker image..."
 
@@ -62,6 +64,7 @@ jobs:
             --secret id=mongodb_uri,env=MONGODB_URI \
             --secret id=mongodb_db,env=MONGODB_DB \
             --build-arg NEXT_PUBLIC_APP_NAME="$NEXT_PUBLIC_APP_NAME" \
+            --build-arg NEXT_PUBLIC_VAPID_PUBLIC_KEY="$NEXT_PUBLIC_VAPID_PUBLIC_KEY" \
             --tag "${IMAGE_NAME}:${GITHUB_SHA}" \
             --tag "${IMAGE_NAME}:latest" \
             --push \

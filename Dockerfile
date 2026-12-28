@@ -19,6 +19,10 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Public VAPID key required by Next.js client bundle
+ARG NEXT_PUBLIC_VAPID_PUBLIC_KEY
+ENV NEXT_PUBLIC_VAPID_PUBLIC_KEY=$NEXT_PUBLIC_VAPID_PUBLIC_KEY
+
 # MongoDB credentials available only during build
 RUN --mount=type=secret,id=mongodb_uri \
     --mount=type=secret,id=mongodb_db \
