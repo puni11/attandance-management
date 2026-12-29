@@ -16,6 +16,7 @@ import {
 } from "@/lib/attendance/helpers";
 
 import { getEmployeeWorkdayStatus } from "@/lib/attendance/workday";
+import { sendPushNotification } from "@/lib/push";
 
 function fail(message, status = 400) {
   return NextResponse.json({ success: false, message }, { status });
@@ -27,7 +28,78 @@ const allowedRoles = [
   ROLES.HR,
   ROLES.ADMIN,
 ];
+async function notifyManagerOnCheckIn(db, employee, attendance) {
+  try {
+    if (!employee.reportingManagerId) {
+      console.log("No reporting manager assigned:", employee._id);
+      return;
+    }
 
+    const managerId = String(employee.reportingManagerId);
+
+    const subscriptions = await db
+      .collection("push_subscriptions")
+      .find({
+        userId: managerId,
+        active: true,
+      })
+      .toArray();
+
+    if (!subscriptions.length) {
+      console.log("No active manager push subscriptions:", managerId);
+      return;
+    }
+
+    const payload = {
+      title: "Employee Check-in",
+
+      body: `${employee.name || employee.fullName || "An employee"} (${employee.employeeCode || ""}) checked in at ${attendance.checkIn.time} via ${
+        attendance.attendanceType === "office" ? "Office" : "WFH/Web"
+      }. Status: ${attendance.status}.`,
+
+      url: "/dashboard/attendance",
+      tag: `attendance-checkin-${attendance._id || attendance.dateKey}-${employee._id}`,
+    };
+
+    const results = await Promise.allSettled(
+      subscriptions.map(async (item) => {
+        try {
+          await sendPushNotification(item.subscription, payload);
+        } catch (error) {
+          if ([404, 410].includes(error.statusCode)) {
+            await db.collection("push_subscriptions").updateOne(
+              { _id: item._id },
+              {
+                $set: {
+                  active: false,
+                  updatedAt: new Date(),
+                },
+              }
+            );
+          }
+
+          throw error;
+        }
+      })
+    );
+
+    const sent = results.filter(
+      (result) => result.status === "fulfilled"
+    ).length;
+
+    console.log(
+      `Manager check-in notification: ${sent}/${subscriptions.length} sent`
+    );
+
+    results.forEach((result) => {
+      if (result.status === "rejected") {
+        console.error("Manager push failed:", result.reason);
+      }
+    });
+  } catch (error) {
+    console.error("Manager check-in notification error:", error);
+  }
+}
 export async function GET() {
   try {
     const user = await requireRole(allowedRoles);
@@ -329,7 +401,11 @@ export async function POST(request) {
         }
       );
     }
-
+// Notify reporting manager after successful check-in.
+await notifyManagerOnCheckIn(db, employee, {
+  ...attendance,
+  _id: result.insertedId,
+});
     return NextResponse.json(
       {
         success: true,

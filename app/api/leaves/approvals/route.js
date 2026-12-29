@@ -8,6 +8,7 @@ import {
   calculateLeaveDays,
   getOrCreateLeaveBalance,
 } from "@/lib/leaves/helpers";
+import { sendPushNotification } from "@/lib/push";
 
 function handleError(error) {
   console.error("Leave approval API error:", error);
@@ -38,7 +39,76 @@ function handleError(error) {
 function validObjectId(id) {
   return ObjectId.isValid(id) && String(new ObjectId(id)) === String(id);
 }
+async function notifyEmployee(db, employee, action, leaveId, remarks = "") {
+  try {
+    const subscriptions = await db
+      .collection("push_subscriptions")
+      .find({
+        userId: String(employee._id),
+        active: true,
+      })
+      .toArray();
 
+    if (!subscriptions.length) {
+      console.log("No active push subscriptions for employee:", employee._id);
+      return;
+    }
+
+    const isApproved = action === "approve";
+
+    const payload = {
+      title: isApproved
+        ? "Leave Application Approved"
+        : "Leave Application Rejected",
+
+      body: isApproved
+        ? `Your leave application from ${employee.name} has been approved.`
+        : `Your leave application has been rejected. Reason: ${remarks}`,
+
+      url: "/dashboard/leaves",
+      tag: `leave-${leaveId}-${action}`,
+    };
+
+    const results = await Promise.allSettled(
+      subscriptions.map(async (item) => {
+        try {
+          await sendPushNotification(item.subscription, payload);
+          return { success: true };
+        } catch (error) {
+          if ([404, 410].includes(error.statusCode)) {
+            await db.collection("push_subscriptions").updateOne(
+              { _id: item._id },
+              {
+                $set: {
+                  active: false,
+                  updatedAt: new Date(),
+                },
+              }
+            );
+          }
+
+          throw error;
+        }
+      })
+    );
+
+    const sent = results.filter(
+      (result) => result.status === "fulfilled"
+    ).length;
+
+    console.log(
+      `Leave ${action} notification: ${sent}/${subscriptions.length} sent`
+    );
+
+    results.forEach((result) => {
+      if (result.status === "rejected") {
+        console.error("Employee push notification failed:", result.reason);
+      }
+    });
+  } catch (error) {
+    console.error("Employee notification error:", error);
+  }
+}
 // GET: Manager sees direct reports.
 // Admin and HR see all employees.
 export async function GET(request) {
@@ -350,7 +420,13 @@ console.log(employee)
       }
 
       claimedLeaveId = null;
-
+await notifyEmployee(
+  db,
+  employee,
+  "reject",
+  leaveObjectId.toString(),
+  remarks.trim()
+);
       return NextResponse.json({
         success: true,
         message: "Leave request rejected successfully.",
@@ -440,7 +516,12 @@ console.log(employee)
     const updatedBalance = await db.collection("leave_balances").findOne({
       _id: balanceId,
     });
-
+await notifyEmployee(
+  db,
+  employee,
+  "approve",
+  leaveObjectId.toString()
+);
     return NextResponse.json({
       success: true,
       message: "Leave request approved successfully.",

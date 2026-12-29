@@ -7,6 +7,7 @@ import {
   UserCheck, Users, Wallet,
 } from "lucide-react";
 import AttendanceClient from "../attendance/attendance-client";
+import TeamPage from "../TeamPage";
 
 /* ------------------------------------------------------------------ */
 /* Design tokens                                                       */
@@ -634,68 +635,7 @@ function PersonalView({ data }) {
            
           <TodayCard data={data} trend={trend} />
         </div>
-
-        <div className="lg:col-span-4">
-          <Card tone="sky">
-            <CardHead label="Hours worked" color="#8C9FD4" right={<RoundIcon icon={Clock3} />} />
-            <p className={`text-5xl font-light tabular-nums tracking-tight sm:text-6xl ${INK}`}>{formatMinutes(a.totalWorkedMinutes)}</p>
-            <div className="mb-6 mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-sm text-[#55554f]">Last 14 days</span>
-              <Chip tone="good">{a.completed} days completed</Chip>
-            </div>
-            <AreaChart
-              data={p.dailyAttendance}
-              getValue={(d) => d.workedMinutes || 0}
-              getLabel={(row) => formatDate(row.date, { day: "numeric", month: "short" })}
-              getTitle={(row) => formatDate(row.date, { weekday: "short", day: "numeric", month: "short" })}
-              formatValue={formatMinutes}
-              reference={required ? { value: required, label: `Target ${formatMinutes(required)}` } : undefined}
-            />
-          </Card>
-        </div>
-      </div>
-
-      {a.incomplete > (data.today.attendance && !data.today.attendance.checkOut ? 1 : 0) && (
-        <div className="flex items-start gap-3 rounded-[24px] bg-[#FAE7DB] px-5 py-4 text-sm text-[#8A4A1F]">
-          <AlertTriangle size={17} className="mt-0.5 shrink-0" />
-          <p>You have records without a check-out in the last 14 days. Ask HR for an attendance correction so your hours and leave stay accurate.</p>
-        </div>
-      )}
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
-        <Kpi label="Days attended" value={a.totalRecords} footer="Last 14 days" icon={UserCheck} tone="lavender" />
-        <Kpi label="On time" value={a.present} chip={`${onTimePct}%`} chipTone={onTimePct >= 80 ? "good" : "warn"} footer="of attended days" icon={CheckCircle2} tone="sage" />
-        <Kpi label="Late" value={a.late} chip={a.late ? undefined : "None"} chipTone="good" footer="Checked in after start" icon={Clock3} tone="cream" />
-        <Kpi label="Half days" value={a.halfDay} chip={a.halfDay ? undefined : "None"} chipTone="good" footer={`${a.lateArrivalHalfDays} late · ${a.earlyCheckoutHalfDays} early out`} icon={AlertTriangle} tone="peach" />
-        <Kpi label="Average day" value={formatMinutes(a.averageWorkedMinutes)} footer="Per attendance record" icon={Timer} tone="sky" />
-        <Kpi label="Leave balance" value={`${balance.balance.toFixed(1)} d`} chip={`${Math.round(leaveUsedPct)}% used`} chipTone={leaveUsedPct > 90 ? "bad" : "neutral"} footer={`${balance.used.toFixed(1)} of ${balance.total.toFixed(1)} in ${balance.year}`} icon={Wallet} tone="mint" />
-      </div>
-
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <Card tone="white">
-            <CardHead
-              label="Monthly attendance"
-              color="#8FB28A"
-              subtitle={`${formatDate(`${data.range.monthly.startMonth}-01`, { month: "short", year: "numeric" })} – ${formatDate(`${data.range.monthly.endMonth}-01`, { month: "short", year: "numeric" })}`}
-              right={<Legend items={ATTENDANCE_SERIES} />}
-            />
-            {hasMonthly ? (
-              <BarChart
-                data={p.monthlyAttendance}
-                series={ATTENDANCE_SERIES}
-                getLabel={(row) => row.label.split(" ")[0]}
-                getSubLabel={(row) => row.label.split(" ")[1]}
-                highlightIndex={p.monthlyAttendance.length - 1}
-                getExtra={(row, kind) => (kind === "title" ? row.label : `Avg ${formatMinutes(row.averageWorkedMinutes)}${row.leaveDays ? ` · ${row.leaveDays} leave days` : ""}`)}
-              />
-            ) : (
-              <Empty>Monthly attendance will appear as records build up.</Empty>
-            )}
-          </Card>
-        </div>
-
-        <div className="lg:col-span-5">
+<div className="lg:col-span-4">
           <Card tone="lavender">
             <CardHead label="Work mode" color="#A78BD0" subtitle="Last 14 days" />
             <div className="mb-5">
@@ -732,12 +672,34 @@ function PersonalView({ data }) {
         </div>
       </div>
 
+      {a.incomplete > (data.today.attendance && !data.today.attendance.checkOut ? 1 : 0) && (
+        <div className="flex items-start gap-3 rounded-[24px] bg-[#FAE7DB] px-5 py-4 text-sm text-[#8A4A1F]">
+          <AlertTriangle size={17} className="mt-0.5 shrink-0" />
+          <p>You have records without a check-out in the last 14 days. Ask HR for an attendance correction so your hours and leave stay accurate.</p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+        <Kpi label="Days attended" value={a.totalRecords} footer="Last 14 days" icon={UserCheck} tone="lavender" />
+        <Kpi label="On time" value={a.present} chip={`${onTimePct}%`} chipTone={onTimePct >= 80 ? "good" : "warn"} footer="of attended days" icon={CheckCircle2} tone="sage" />
+        <Kpi label="Late" value={a.late} chip={a.late ? undefined : "None"} chipTone="good" footer="Checked in after start" icon={Clock3} tone="cream" />
+        <Kpi label="Half days" value={a.halfDay} chip={a.halfDay ? undefined : "None"} chipTone="good" footer={`${a.lateArrivalHalfDays} late · ${a.earlyCheckoutHalfDays} early out`} icon={AlertTriangle} tone="peach" />
+        <Kpi label="Average day" value={formatMinutes(a.averageWorkedMinutes)} footer="Per attendance record" icon={Timer} tone="sky" />
+        <Kpi label="Leave balance" value={`${balance.balance.toFixed(1)} d`} chip={`${Math.round(leaveUsedPct)}% used`} chipTone={leaveUsedPct > 90 ? "bad" : "neutral"} footer={`${balance.used.toFixed(1)} of ${balance.total.toFixed(1)} in ${balance.year}`} icon={Wallet} tone="mint" />
+      </div>
+
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+       
+
+        
+      </div>
+
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-3">
           <HolidaysCard holidays={data.upcomingHolidays} today={today} />
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-4">
           <Card tone="lavender">
             <CardHead label="Recent leave requests" color="#A78BD0" />
             {p.recentLeaveRequests.length === 0 ? (
@@ -758,9 +720,9 @@ function PersonalView({ data }) {
             )}
           </Card>
         </div>
-      </div>
+        <div className="lg:col-span-5">
 
-      <Card tone="white">
+           <Card tone="white">
         <CardHead label="Recent attendance" color="#8FB28A" subtitle="Your last 10 records" />
         {p.recentAttendance.length === 0 ? (
           <Empty>No attendance records yet.</Empty>
@@ -792,6 +754,10 @@ function PersonalView({ data }) {
           </div>
         )}
       </Card>
+        </div>
+      </div>
+
+     
     </div>
   );
 }
@@ -855,7 +821,6 @@ function OrgView({ analytics, kind }) {
         <Kpi label="Not checked out" value={summary.incomplete} footer="Includes people working today" icon={LogOut} tone="white" />
         <Kpi label="Average day" value={formatMinutes(averageMinutes)} footer="Per attendance record" icon={Timer} tone="sky" />
       </div>
-
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Card tone="sky">

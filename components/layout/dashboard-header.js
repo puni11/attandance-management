@@ -5,6 +5,7 @@ import { signOut } from "next-auth/react";
 import { Bell, LogOut, ChevronDown, Clock3, User2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import HeaderSearch from "../HeaderSearch";
 
 export default function DashboardHeader({ user }) {
   const [profileOpen, setProfileOpen] = useState(false);
@@ -83,6 +84,7 @@ export default function DashboardHeader({ user }) {
 
       {/* RIGHT */}
       <div className="flex items-center gap-2 sm:gap-3">
+         <HeaderSearch />
         <button
           type="button"
           aria-label="Notifications"

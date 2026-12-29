@@ -1,5 +1,5 @@
-
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 
 import { connectDB } from "@/lib/mongodb";
 import { requireRole } from "@/lib/permissions";
@@ -22,6 +22,13 @@ function getTodayDateKey() {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
+}
+
+// Unique, valid ObjectIds from a list of ids (strings or ObjectIds)
+function toObjectIds(ids) {
+  return [...new Set(ids.map((id) => id?.toString()).filter(Boolean))]
+    .filter((id) => ObjectId.isValid(id))
+    .map((id) => new ObjectId(id));
 }
 
 function getAttendanceStatus(record) {
@@ -99,28 +106,12 @@ export async function GET() {
       .toArray();
 
     // Fetch department names
-    const departmentIds = [
-      ...new Set(
-        users
-          .map((user) => user.departmentId?.toString())
-          .filter(Boolean)
-      ),
-    ];
+    const departmentIds = toObjectIds(users.map((user) => user.departmentId));
 
     const departments = departmentIds.length
       ? await db.collection("departments")
-          .find({
-            _id: {
-              $in: departmentIds.map((id) => {
-                const { ObjectId } = require("mongodb");
-                return new ObjectId(id);
-              }),
-            },
-          })
-          .project({
-            name: 1,
-            code: 1,
-          })
+          .find({ _id: { $in: departmentIds } })
+          .project({ name: 1, code: 1 })
           .toArray()
       : [];
 
@@ -129,6 +120,20 @@ export async function GET() {
         department._id.toString(),
         department,
       ])
+    );
+
+    // Fetch manager names (queried separately so inactive managers are found too)
+    const managerIds = toObjectIds(users.map((user) => user.reportingManagerId));
+
+    const managers = managerIds.length
+      ? await db.collection("users")
+          .find({ _id: { $in: managerIds } })
+          .project({ name: 1 })
+          .toArray()
+      : [];
+
+    const managerMap = new Map(
+      managers.map((manager) => [manager._id.toString(), manager.name])
     );
 
     // Fetch today's attendance
@@ -177,6 +182,9 @@ export async function GET() {
         departmentId: user.departmentId?.toString() || null,
         departmentName: department?.name || "",
         departmentCode: department?.code || "",
+
+        managerName:
+          managerMap.get(user.reportingManagerId?.toString()) || "",
 
         avatarUrl: user.avatarUrl || "",
         bio: user.bio || "",

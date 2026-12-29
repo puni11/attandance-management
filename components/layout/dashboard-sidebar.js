@@ -21,6 +21,7 @@ import {
   FileText,
   ShieldCheck,
   ClipboardCheck,
+  Users2Icon,
 } from "lucide-react";
 
 import DashboardBottomNav from "./dashboard-bottom-nav";
@@ -48,6 +49,12 @@ const navigation = [
         href: "/dashboard/employees",
         icon: Users,
         roles: ["manager", "hr", "admin"],
+      },
+      {
+        label: "Team",
+        href: "/dashboard/team",
+        icon: Users2Icon,
+        roles: ["manager"],
       },
       
       {
