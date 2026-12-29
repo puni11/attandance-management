@@ -106,7 +106,7 @@ const navigation = [
       },
       {
         label: "Team Tree",
-        href: "/dashboard/tem",
+        href: "/dashboard/team",
         icon: User2Icon,
         roles: ["manager"],
       },
