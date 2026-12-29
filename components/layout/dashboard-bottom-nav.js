@@ -23,6 +23,7 @@ import {
   MoreHorizontal,
   ChevronUp,
   User2,
+  User2Icon,
 } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -102,6 +103,12 @@ const navigation = [
         href: "/dashboard/colleague",
         icon: User2,
         roles: ["employee", "manager", "hr", "admin"],
+      },
+      {
+        label: "Team Tree",
+        href: "/dashboard/tem",
+        icon: User2Icon,
+        roles: ["manager"],
       },
     ],
   },
