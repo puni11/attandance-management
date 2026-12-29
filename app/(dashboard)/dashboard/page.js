@@ -28,6 +28,7 @@ export default async function EmployeesPage() {
     <DashboardShell user={safeUser}>
       <EmployeeDashboardClient />
       <PushNotificationManager />
+      <TestPushButton />
     </DashboardShell>
   );
 }
